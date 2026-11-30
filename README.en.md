@@ -36,10 +36,11 @@
 
 ## Interface preview
 
-<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows deployment wizard" /></p>
+<p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup demo" /></p>
 
 <details>
-<summary>Show Android interface</summary>
+<summary>Show static screenshots (Windows / Android)</summary>
+<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows deployment wizard" /></p>
 <p align="center"><img src="assets/readme/android-preview.png" width="300" alt="Android authorization wizard" /></p>
 </details>
 

@@ -1377,6 +1377,8 @@ foreach ($link in @($result,$customResult)) {
     $link.Visible = $false
     $link.AccessibleDescription = 'app-dashboard'
 }
+$starLink = Add-Link $progressCard '觉得好用？去 GitHub 给个 Star ↗' 'https://github.com/lomgzhijie/OpenProxySetup' 406 373
+$starLink.Visible = $false
 $retry = New-Object Windows.Forms.Button
 $retry.Location = New-Object Drawing.Point(30,420)
 $retry.Size = New-Object Drawing.Size(175,40)
@@ -1587,6 +1589,7 @@ function Show-DeploymentProgress {
     if ($state.PagesReady -and -not $result.Tag) {
         $result.Tag = "https://$($state.ProjectName).pages.dev/admin"
         $result.Visible = $true
+        $starLink.Visible = $true
         if ($script:runPassword) { $script:deploymentAdminPassword = [System.Net.NetworkCredential]::new('', $script:runPassword).Password }
         try {
             Save-SavedSite $result.Tag $script:deploymentAdminPassword
@@ -1733,6 +1736,7 @@ function Start-Deployment([switch]$PagesOnly, [switch]$CheckDomainOnly) {
         })
         $script:deployment = $state
         foreach ($link in @($result,$customResult)) { $link.Tag = $null; $link.Visible = $false }
+        $starLink.Visible = $false
     }
 
     $state.Domain = $d

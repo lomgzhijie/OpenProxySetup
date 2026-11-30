@@ -688,6 +688,7 @@ public final class MainActivity extends Activity {
             append(section, pages, 9);
             if (domainActive) button("打开自定义域名后台", true, () -> openDashboard("https://" + boundDomain + "/admin"));
             button("进入后台管理", false, () -> openManage(PROGRESS));
+            button("觉得好用？去 GitHub 给个 Star ↗", false, () -> open("https://github.com/lomgzhijie/OpenProxySetup"));
         }
         if (!busy) {
             if (pending) {

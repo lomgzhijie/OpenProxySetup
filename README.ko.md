@@ -36,10 +36,11 @@
 
 ## 화면 미리 보기
 
-<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows 배포 마법사" /></p>
+<p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup 데모" /></p>
 
 <details>
-<summary>Android 화면 펼치기</summary>
+<summary>정적 스크린샷 펼치기 (Windows / Android)</summary>
+<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows 배포 마법사" /></p>
 <p align="center"><img src="assets/readme/android-preview.png" width="300" alt="Android 인증 마법사" /></p>
 </details>
 

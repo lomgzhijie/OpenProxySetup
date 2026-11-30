@@ -36,10 +36,11 @@
 
 ## 画面プレビュー
 
-<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows デプロイウィザード" /></p>
+<p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup デモ" /></p>
 
 <details>
-<summary>Android の画面を表示</summary>
+<summary>静止スクリーンショットを表示（Windows / Android）</summary>
+<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows デプロイウィザード" /></p>
 <p align="center"><img src="assets/readme/android-preview.png" width="300" alt="Android 認証ウィザード" /></p>
 </details>
 

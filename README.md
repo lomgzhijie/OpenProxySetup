@@ -36,10 +36,11 @@
 
 ## 界面预览
 
-<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows 部署向导" /></p>
+<p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup 演示动图" /></p>
 
 <details>
-<summary>展开 Android 界面</summary>
+<summary>展开静态界面截图（Windows / Android）</summary>
+<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows 部署向导" /></p>
 <p align="center"><img src="assets/readme/android-preview.png" width="300" alt="Android 授权向导" /></p>
 </details>
 
