@@ -2,8 +2,8 @@
 <div align="center">
   <img src="assets/readme/icon.png" width="96" height="96" alt="Open Proxy Setup" />
   <h1>Open Proxy Setup</h1>
-  <p><strong>Deploy and manage sites with your own Cloudflare account.</strong></p>
-  <p>Windows & Android deployment wizards · Browser authorization · Multiple sites · Light & dark themes</p>
+  <p><strong>Deploy edgetunnel to your own Cloudflare Pages account with a Windows or Android wizard. No commands required.</strong></p>
+  <p>The wizard creates KV and Pages resources and lets you manage multiple sites.</p>
   <p>
     <a href="README.md">简体中文</a> ·
     <a href="README.en.md">English</a> ·
@@ -12,6 +12,7 @@
   </p>
   <p>
     <a href="https://openproxysetup.ccwu.cc/">Website</a> ·
+    <a href="#quick-start">First deployment</a> ·
     <a href="https://openproxysetup.ccwu.cc/docs/en.html">Documentation</a> ·
     <a href="CHANGELOG.md">Changelog</a> ·
     <a href="https://github.com/lomgzhijie/OpenProxySetup/issues/new/choose">Report an issue</a>
@@ -34,6 +35,24 @@
   </p>
 </div>
 
+<!-- github-only-end -->
+
+## Quick start
+
+**What you get.** A Cloudflare Pages site running [edgetunnel](https://github.com/cmliu/edgetunnel), a KV store for settings and an admin dashboard with nodes and subscription links.
+
+**Before you start.** Use Windows 10/11 x64 or Android 8.0+. Sign up for [Cloudflare](https://dash.cloudflare.com/sign-up) and check that your VPN or proxy can reach Cloudflare and [DNSHE](https://my.dnshe.com/).
+
+1. [Download](https://openproxysetup.ccwu.cc/#downloads) and install the Windows installer or Android APK. Select **开始部署** and confirm the network prompt.
+2. Authorize Cloudflare in your browser. Return to the app, select **我已完成授权，继续** on Windows and choose the target account if prompted.
+3. Leave the domain and DNSHE fields blank. Select **下一步** on steps 2 and 3. Save an admin password of at least 12 characters and select **暂时只发布 Pages**.
+4. Once Pages is live, open the displayed `pages.dev` address at `/admin`. Sign in with that password, copy the subscription link into a compatible client, refresh and test the connection. Keep passwords, keys and subscription links private.
+
+**Optional custom domain.** In step 3, enter your full DNSHE domain and the API Key and API Secret from **域名管理 → API 管理**. Set the password and select **开始自动部署**. If Pages is already live, use **绑定域名** on the progress screen. Retry verification with **重新验证** after a minute, then sign in at the custom domain’s `/admin` once verified.
+
+The project provides a deployment wizard. Each user deploys to their own Cloudflare account. Shared nodes, accounts, and hosting are outside the scope of the project.
+
+<!-- github-only-start -->
 ## Interface preview
 
 <p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup demo" /></p>
@@ -47,13 +66,9 @@
 Windows and Android app interfaces; use the links above to download the stable installers.
 <!-- github-only-end -->
 
-## Quick start
+The project provides a deployment wizard. Each user deploys to their own Cloudflare account. Shared nodes, accounts, and hosting are outside the scope of the project.
 
 New in this release: generate strong passwords, normalize domain input, check domain status every 30 seconds on the foreground progress page for up to five minutes, add site notes, copy dashboard URLs, and copy redacted diagnostics. Windows supports Pages-only deployment and Cloudflare account selection or switching; Android collapses the manual token form by default. Editing and verifying a saved site replaces its temporary address with the custom domain, which remains preferred when opening the Pages fallback.
-
-OpenProxySetup provides deployment wizards for Windows and Android. Authorize your own Cloudflare account and set an administrator password. It uses the bundled [edgetunnel](https://github.com/cmliu/edgetunnel) source to create Cloudflare KV and Pages resources and displays a clickable site address. Open the site’s `/admin` page and enter the password to view nodes and subscription links in the upstream dashboard.
-
-The project provides a deployment wizard. Each user deploys to their own Cloudflare account. Shared nodes, accounts, and hosting are outside the scope of the project.
 
 The app checks for updates at startup and shows a dialog when a newer version is available. Choose Download update, Visit website, or Later. You can also check manually from the Android home screen or the Windows footer. Open the downloaded installer to update. This feature starts with Android v0.3.5 and Windows v1.4.1.
 

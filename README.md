@@ -2,8 +2,8 @@
 <div align="center">
   <img src="assets/readme/icon.png" width="96" height="96" alt="Open Proxy Setup" />
   <h1>Open Proxy Setup</h1>
-  <p><strong>用自己的 Cloudflare 账号，轻松部署和管理站点。</strong></p>
-  <p>Windows 与 Android 部署向导 · 浏览器授权 · 多站点管理 · 日间与暗夜模式</p>
+  <p><strong>在 Windows 或 Android 上用图形向导把 edgetunnel 部署到自己的 Cloudflare Pages，无需敲命令。</strong></p>
+  <p>自动创建 KV 和 Pages，发布后可直接打开后台、管理多个站点。</p>
   <p>
     <a href="README.md">简体中文</a> ·
     <a href="README.en.md">English</a> ·
@@ -12,6 +12,7 @@
   </p>
   <p>
     <a href="https://openproxysetup.ccwu.cc/">官网</a> ·
+    <a href="#快速开始">首次部署教程</a> ·
     <a href="https://openproxysetup.ccwu.cc/docs/">使用文档</a> ·
     <a href="CHANGELOG.md">更新日志</a> ·
     <a href="https://github.com/lomgzhijie/OpenProxySetup/issues/new/choose">问题反馈</a>
@@ -34,6 +35,32 @@
   </p>
 </div>
 
+<!-- github-only-end -->
+
+## 快速开始
+
+**完成后你会得到什么？** 你的 Cloudflare 账户下会有一个运行 [edgetunnel](https://github.com/cmliu/edgetunnel) 的 Pages 站点和一个保存配置的 KV 存储空间。登录站点后台即可查看节点和订阅链接。
+
+**开始前准备什么？** 一台 Windows 10/11 x64 电脑或 Android 8.0 及以上手机。先注册或登录 [Cloudflare](https://dash.cloudflare.com/sign-up)，开启 VPN／代理，确认 Cloudflare 和 [DNSHE](https://my.dnshe.com/) 都能打开。
+
+### 第一次先用 Pages 地址跑通
+
+1. **安装并启动。** 从[官网下载](https://openproxysetup.ccwu.cc/#downloads) Windows 安装程序或 Android APK。安装后打开应用，点「开始部署」，确认网络提醒。
+2. **授权自己的账户。** Windows 点「开始 Cloudflare 授权」，Android 点「在浏览器授权 Cloudflare」。在浏览器登录并允许访问，返回应用。Windows 再点「我已完成授权，继续」。如有多个账户，选要部署的那个。
+3. **跳过域名。** 第 2、3 步的域名和 DNSHE 凭据留空，依次点「下一步」。在第 4 步设置并保存至少 12 个字符的后台密码，点「暂时只发布 Pages」。向导会自动创建 KV 并发布站点。
+4. **检查部署结果。** 等进度页显示 Pages 已发布，打开应用给出的 `https://你的项目名.pages.dev/admin`，用刚设置的后台密码登录。能看到后台中的节点和订阅链接，就说明站点已发布、后台可以登录。复制订阅链接到兼容客户端，刷新订阅并测试连接。请勿公开密码、密钥或订阅链接。
+
+### 想直接用自己的域名？
+
+把上面的第 3 步换成以下操作。已经发布 Pages 的用户可在原部署进度页继续绑定，沿用已有站点。
+
+1. 在 DNSHE 的「我的域名」注册或选择域名，复制完整域名（例如 `myhome.ccwu.cc`）。展开「域名管理」→「API 管理」，创建并复制 API Key 和 API Secret。
+2. 回到向导填入完整域名和这两项凭据。首次部署设置后台密码后点「开始自动部署」，已有 Pages 时点「绑定域名」。
+3. 验证期间可先用 Pages 后台。等待一分钟后可点「重新验证」。域名生效后，用相同密码登录自定义域名的 `/admin`。如果绑定失败，先检查域名、凭据和已有 DNS 记录，再在原进度页重试。
+
+本项目提供部署向导，不提供共享节点、账号或云服务。每位用户部署到自己的 Cloudflare 账号。
+
+<!-- github-only-start -->
 ## 界面预览
 
 <p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup 演示动图" /></p>
@@ -47,13 +74,9 @@
 Windows 与 Android 应用界面；请从上方入口下载正式安装包。
 <!-- github-only-end -->
 
-## 快速开始
+本项目提供部署向导，不提供共享节点、账号或云服务。每位用户部署到自己的 Cloudflare 账号。
 
 本次更新：可生成强密码，自动整理域名，前台每 30 秒复查域名验证状态（最多 5 分钟），支持站点备注、复制后台网址和脱敏诊断。Windows 可仅发布 Pages、选择或切换 Cloudflare 账户；Android 手动 Token 入口默认折叠。编辑站点并验证保存后，自定义域名会替换原临时地址，再打开临时后台也会保留自定义域名。
-
-OpenProxySetup 提供 Windows 和 Android 部署向导。用户授权自己的 Cloudflare 账号，并设置后台管理员密码，应用使用包内的 [edgetunnel](https://github.com/cmliu/edgetunnel) 源码创建 Cloudflare KV 和 Pages，并给出可点击的网站地址。用户访问网站的 `/admin`，输入刚设置的密码，即可在上游后台查看节点和订阅链接。
-
-本项目提供部署向导，不提供共享节点、账号或云服务。每位用户部署到自己的 Cloudflare 账号。
 
 启动时会自动检查新版本，发现更新后弹窗提示，可选「下载更新」「前往官网」或「稍后」。Android 首页和 Windows 窗口底部也有「检查更新」。下载后运行安装包更新，Android 可覆盖安装。首次使用此功能需先安装 Android v0.3.5 或 Windows v1.4.1。
 

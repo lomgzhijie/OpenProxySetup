@@ -2,8 +2,8 @@
 <div align="center">
   <img src="assets/readme/icon.png" width="96" height="96" alt="Open Proxy Setup" />
   <h1>Open Proxy Setup</h1>
-  <p><strong>내 Cloudflare 계정으로 사이트를 간편하게 배포하고 관리하세요.</strong></p>
-  <p>Windows·Android 배포 마법사 · 브라우저 인증 · 여러 사이트 관리 · 라이트／다크 모드</p>
+  <p><strong>Windows 또는 Android 마법사로 명령어 입력 없이 내 Cloudflare Pages에 edgetunnel을 배포하세요.</strong></p>
+  <p>KV와 Pages를 자동으로 만들고 여러 사이트를 한 곳에서 관리할 수 있습니다.</p>
   <p>
     <a href="README.md">简体中文</a> ·
     <a href="README.en.md">English</a> ·
@@ -12,6 +12,7 @@
   </p>
   <p>
     <a href="https://openproxysetup.ccwu.cc/">공식 사이트</a> ·
+    <a href="#빠른-시작">첫 배포 가이드</a> ·
     <a href="https://openproxysetup.ccwu.cc/docs/ko.html">사용 문서</a> ·
     <a href="CHANGELOG.md">변경 기록</a> ·
     <a href="https://github.com/lomgzhijie/OpenProxySetup/issues/new/choose">문제 신고</a>
@@ -34,6 +35,24 @@
   </p>
 </div>
 
+<!-- github-only-end -->
+
+## 빠른 시작
+
+**배포 결과** 내 Cloudflare Pages에서 [edgetunnel](https://github.com/cmliu/edgetunnel)이 실행되고 설정은 KV에 저장됩니다. 관리 화면에서 노드와 구독 링크를 확인할 수 있습니다.
+
+**준비물** Windows 10/11 x64 또는 Android 8.0 이상 기기와 [Cloudflare](https://dash.cloudflare.com/sign-up) 계정을 준비하세요. VPN 또는 프록시를 켜고 Cloudflare와 [DNSHE](https://my.dnshe.com/)에 접속되는지 확인하세요.
+
+1. [공식 사이트](https://openproxysetup.ccwu.cc/#downloads)에서 Windows 설치 파일 또는 Android APK를 받아 설치하세요. 「开始部署」를 누르고 네트워크 안내를 확인하세요.
+2. 브라우저에서 Cloudflare 접근을 승인하고 앱으로 돌아오세요. Windows에서는 「我已完成授权，继续」를 누르고 계정 목록이 나오면 배포할 계정을 선택하세요.
+3. 2단계와 3단계에서 도메인과 DNSHE 입력란을 비워 두고 「下一步」를 누르세요. 관리자 비밀번호를 12자 이상으로 설정해 보관하고 「暂时只发布 Pages」를 선택하세요.
+4. 배포가 끝나면 표시된 `pages.dev` 주소의 `/admin`에 해당 비밀번호로 로그인하세요. 호환 클라이언트에 구독 링크를 추가하고 구독을 갱신한 뒤 연결을 확인하세요. 비밀번호, 키, 구독 링크는 공개하지 마세요.
+
+**사용자 지정 도메인 연결** 위 3번에서 DNSHE 전체 도메인과 「域名管理 → API 管理」에서 만든 API Key 및 API Secret을 입력하세요. 비밀번호를 설정하고 「开始自动部署」를 누르세요. 이미 배포했다면 진행 화면에서 「绑定域名」을 누르세요. 1분 후 「重新验证」으로 다시 확인할 수 있습니다. 인증이 끝나면 사용자 지정 도메인의 `/admin`에 로그인하세요.
+
+이 프로젝트는 배포 마법사를 제공합니다. 각 사용자는 본인의 Cloudflare 계정에 배포합니다. 공유 노드, 계정, 클라우드 서비스 제공은 프로젝트 범위에 포함되지 않습니다.
+
+<!-- github-only-start -->
 ## 화면 미리 보기
 
 <p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup 데모" /></p>
@@ -47,13 +66,9 @@
 Windows와 Android 앱 화면입니다. 위 링크에서 정식 설치 파일을 다운로드하세요.
 <!-- github-only-end -->
 
-## 빠른 시작
+이 프로젝트는 배포 마법사를 제공합니다. 각 사용자는 본인의 Cloudflare 계정에 배포합니다. 공유 노드, 계정, 클라우드 서비스 제공은 프로젝트 범위에 포함되지 않습니다.
 
 이번 업데이트: 강력한 비밀번호 생성, 도메인 입력 정리, 전면 진행 화면에서 30초 간격 도메인 상태 확인(최대 5분), 사이트 메모, 관리 URL 복사, 민감 정보를 제외한 진단 복사를 지원합니다. Windows는 Pages만 배포하기와 Cloudflare 계정 선택·전환을 지원하며, Android의 수동 토큰 입력은 기본적으로 접혀 있습니다. 저장된 사이트를 편집하고 인증하면 임시 주소가 사용자 도메인으로 바뀌며, Pages 임시 주소를 다시 열어도 사용자 도메인이 유지됩니다.
-
-OpenProxySetup은 Windows와 Android용 배포 마법사를 제공합니다. 본인의 Cloudflare 계정으로 로그인하고 관리자 비밀번호를 설정합니다. 앱은 함께 제공되는 [edgetunnel](https://github.com/cmliu/edgetunnel) 소스로 Cloudflare KV와 Pages를 만들고 클릭할 수 있는 사이트 주소를 표시합니다. 사이트의 `/admin`에 접속해 설정한 비밀번호로 로그인하면 업스트림 관리 화면에서 노드와 구독 링크를 확인할 수 있습니다.
-
-이 프로젝트는 배포 마법사를 제공합니다. 각 사용자는 본인의 Cloudflare 계정에 배포합니다. 공유 노드, 계정, 클라우드 서비스 제공은 프로젝트 범위에 포함되지 않습니다.
 
 앱을 시작하면 새 버전을 확인하고 업데이트가 있을 때 알림 창을 표시합니다. 「下载更新」(업데이트 다운로드), 「前往官网」(공식 사이트), 「稍后」(나중에)를 선택할 수 있습니다. Android 홈 화면과 Windows 창 하단에서도 직접 확인할 수 있습니다. 내려받은 설치 파일을 열어 업데이트하세요. 이 기능은 Android v0.3.5와 Windows v1.4.1부터 지원합니다.
 

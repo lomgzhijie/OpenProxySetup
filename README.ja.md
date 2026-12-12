@@ -2,8 +2,8 @@
 <div align="center">
   <img src="assets/readme/icon.png" width="96" height="96" alt="Open Proxy Setup" />
   <h1>Open Proxy Setup</h1>
-  <p><strong>自分の Cloudflare アカウントで、サイトのデプロイと管理を手軽に。</strong></p>
-  <p>Windows・Android 向けウィザード · ブラウザー認証 · 複数サイト管理 · ライト／ダークモード</p>
+  <p><strong>Windows・Android のウィザードで、自分の Cloudflare Pages にコマンド入力なしで edgetunnel をデプロイできます。</strong></p>
+  <p>KV と Pages を自動で作成し、複数のサイトを管理できます。</p>
   <p>
     <a href="README.md">简体中文</a> ·
     <a href="README.en.md">English</a> ·
@@ -12,6 +12,7 @@
   </p>
   <p>
     <a href="https://openproxysetup.ccwu.cc/">公式サイト</a> ·
+    <a href="#クイックスタート">初回デプロイの手順</a> ·
     <a href="https://openproxysetup.ccwu.cc/docs/ja.html">ドキュメント</a> ·
     <a href="CHANGELOG.md">変更履歴</a> ·
     <a href="https://github.com/lomgzhijie/OpenProxySetup/issues/new/choose">問題を報告</a>
@@ -34,6 +35,24 @@
   </p>
 </div>
 
+<!-- github-only-end -->
+
+## クイックスタート
+
+**完成すると** Cloudflare Pages 上で [edgetunnel](https://github.com/cmliu/edgetunnel) が動作し、設定は KV に保存されます。管理画面でノードとサブスクリプションリンクを確認できます。
+
+**事前準備** Windows 10/11 x64 または Android 8.0 以上の端末と [Cloudflare](https://dash.cloudflare.com/sign-up) アカウントを用意し、VPN またはプロキシ経由で Cloudflare と [DNSHE](https://my.dnshe.com/) を開けることを確認します。
+
+1. [公式サイト](https://openproxysetup.ccwu.cc/#downloads)から Windows 版または Android APK をインストールし、「开始部署」を押してネットワークの案内を確認します。
+2. ブラウザーで Cloudflare のアクセスを許可し、アプリに戻ります。Windows では「我已完成授权，继续」を押し、アカウント一覧が出たら対象を選びます。
+3. 手順 2 と 3 ではドメインと DNSHE の欄を空にして「下一步」を押します。12 文字以上の管理者パスワードを設定して控え、「暂时只发布 Pages」を選びます。
+4. 公開後、表示された `pages.dev` の `/admin` にそのパスワードでログインします。対応クライアントにリンクを取り込み、サブスクリプションを更新して接続を確認します。パスワード、鍵、リンクは公開しないでください。
+
+**独自ドメインを使う場合** 上記の 3 で DNSHE の完全なドメイン名と「域名管理 → API 管理」で作成した API Key と API Secret を入力し、パスワードを設定して「开始自动部署」を押します。公開済みなら進行状況画面の「绑定域名」を使います。1 分後に「重新验证」で再確認できます。認証後、独自ドメインの `/admin` にログインします。
+
+本プロジェクトが提供するのはデプロイウィザードです。各ユーザーは自分の Cloudflare アカウントにデプロイします。共有ノード、アカウント、クラウドサービスの提供は対象外です。
+
+<!-- github-only-start -->
 ## 画面プレビュー
 
 <p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup デモ" /></p>
@@ -47,13 +66,9 @@
 Windows と Android の画面です。上のリンクから正式版をダウンロードできます。
 <!-- github-only-end -->
 
-## クイックスタート
+本プロジェクトが提供するのはデプロイウィザードです。各ユーザーは自分の Cloudflare アカウントにデプロイします。共有ノード、アカウント、クラウドサービスの提供は対象外です。
 
 今回の更新：強力なパスワードの生成、ドメイン入力の整形、前面の進行状況画面での30秒ごとのドメイン確認（最大5分）、サイトのメモ、管理画面URLのコピー、機密情報を除いた診断情報に対応しました。Windows は Pages のみの公開と Cloudflare アカウントの選択・切り替えに対応し、Android の手動トークン入力は初期状態で折りたたまれます。保存済みサイトを編集して認証すると独自ドメインに置き換わり、一時的な Pages アドレスを開いても独自ドメインを保持します。
-
-OpenProxySetup は Windows と Android 向けのデプロイウィザードです。自分の Cloudflare アカウントでログインし、管理者パスワードを設定します。アプリは同梱の [edgetunnel](https://github.com/cmliu/edgetunnel) ソースを使って Cloudflare KV と Pages を作成し、サイトのリンクを表示します。サイトの `/admin` を開き、設定したパスワードでログインすると、上流プロジェクトの管理画面でノードやサブスクリプションリンクを確認できます。
-
-本プロジェクトが提供するのはデプロイウィザードです。各ユーザーは自分の Cloudflare アカウントにデプロイします。共有ノード、アカウント、クラウドサービスの提供は対象外です。
 
 起動時に新しいバージョンを確認し、更新があればダイアログを表示します。「下载更新」（更新をダウンロード）、「前往官网」（公式サイト）、「稍后」（後で）を選べます。Android のホーム画面や Windows のウィンドウ下部からも確認できます。ダウンロードしたインストーラーを開いて更新します。この機能は Android v0.3.5 と Windows v1.4.1 以降で利用できます。
 
