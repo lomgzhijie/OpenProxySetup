@@ -49,9 +49,25 @@
   </aside>
   <article class="docs-article">
 <h2 id="快速开始">快速开始</h2>
-<p>本次更新：可生成强密码，自动整理域名，前台每 30 秒复查域名验证状态（最多 5 分钟），支持站点备注、复制后台网址和脱敏诊断。Windows 可仅发布 Pages、选择或切换 Cloudflare 账户；Android 手动 Token 入口默认折叠。编辑站点并验证保存后，自定义域名会替换原临时地址，再打开临时后台也会保留自定义域名。</p>
-<p>OpenProxySetup 提供 Windows 和 Android 部署向导。用户授权自己的 Cloudflare 账号，并设置后台管理员密码，应用使用包内的 <a href="https://github.com/cmliu/edgetunnel">edgetunnel</a> 源码创建 Cloudflare KV 和 Pages，并给出可点击的网站地址。用户访问网站的 <code>/admin</code>，输入刚设置的密码，即可在上游后台查看节点和订阅链接。</p>
+<p><strong>完成后你会得到什么？</strong> 你的 Cloudflare 账户下会有一个运行 <a href="https://github.com/cmliu/edgetunnel">edgetunnel</a> 的 Pages 站点和一个保存配置的 KV 存储空间。登录站点后台即可查看节点和订阅链接。</p>
+<p><strong>开始前准备什么？</strong> 一台 Windows 10/11 x64 电脑或 Android 8.0 及以上手机。先注册或登录 <a href="https://dash.cloudflare.com/sign-up">Cloudflare</a>，开启 VPN／代理，确认 Cloudflare 和 <a href="https://my.dnshe.com/">DNSHE</a> 都能打开。</p>
+<h3>第一次先用 Pages 地址跑通</h3>
+<ol>
+<li><strong>安装并启动。</strong> 从<a href="https://openproxysetup.ccwu.cc/#downloads">官网下载</a> Windows 安装程序或 Android APK。安装后打开应用，点「开始部署」，确认网络提醒。</li>
+<li><strong>授权自己的账户。</strong> Windows 点「开始 Cloudflare 授权」，Android 点「在浏览器授权 Cloudflare」。在浏览器登录并允许访问，返回应用。Windows 再点「我已完成授权，继续」。如有多个账户，选要部署的那个。</li>
+<li><strong>跳过域名。</strong> 第 2、3 步的域名和 DNSHE 凭据留空，依次点「下一步」。在第 4 步设置并保存至少 12 个字符的后台密码，点「暂时只发布 Pages」。向导会自动创建 KV 并发布站点。</li>
+<li><strong>检查部署结果。</strong> 等进度页显示 Pages 已发布，打开应用给出的 <code>https://你的项目名.pages.dev/admin</code>，用刚设置的后台密码登录。能看到后台中的节点和订阅链接，就说明站点已发布、后台可以登录。复制订阅链接到兼容客户端，刷新订阅并测试连接。请勿公开密码、密钥或订阅链接。</li>
+</ol>
+<h3>想直接用自己的域名？</h3>
+<p>把上面的第 3 步换成以下操作。已经发布 Pages 的用户可在原部署进度页继续绑定，沿用已有站点。</p>
+<ol>
+<li>在 DNSHE 的「我的域名」注册或选择域名，复制完整域名（例如 <code>myhome.ccwu.cc</code>）。展开「域名管理」→「API 管理」，创建并复制 API Key 和 API Secret。</li>
+<li>回到向导填入完整域名和这两项凭据。首次部署设置后台密码后点「开始自动部署」，已有 Pages 时点「绑定域名」。</li>
+<li>验证期间可先用 Pages 后台。等待一分钟后可点「重新验证」。域名生效后，用相同密码登录自定义域名的 <code>/admin</code>。如果绑定失败，先检查域名、凭据和已有 DNS 记录，再在原进度页重试。</li>
+</ol>
 <p>本项目提供部署向导，不提供共享节点、账号或云服务。每位用户部署到自己的 Cloudflare 账号。</p>
+<p>本项目提供部署向导，不提供共享节点、账号或云服务。每位用户部署到自己的 Cloudflare 账号。</p>
+<p>本次更新：可生成强密码，自动整理域名，前台每 30 秒复查域名验证状态（最多 5 分钟），支持站点备注、复制后台网址和脱敏诊断。Windows 可仅发布 Pages、选择或切换 Cloudflare 账户；Android 手动 Token 入口默认折叠。编辑站点并验证保存后，自定义域名会替换原临时地址，再打开临时后台也会保留自定义域名。</p>
 <p>启动时会自动检查新版本，发现更新后弹窗提示，可选「下载更新」「前往官网」或「稍后」。Android 首页和 Windows 窗口底部也有「检查更新」。下载后运行安装包更新，Android 可覆盖安装。首次使用此功能需先安装 Android v0.3.5 或 Windows v1.4.1。</p>
 <h2 id="选择使用平台">选择使用平台</h2>
 <p><strong>首次部署建议优先使用 Windows 电脑操作。</strong> 电脑屏幕更大，填写域名、切换 Cloudflare 与 DNSHE 页面、复制授权信息和查看错误提示更方便。只有手机时，也可以使用 Android 版完成部署和管理。</p>
