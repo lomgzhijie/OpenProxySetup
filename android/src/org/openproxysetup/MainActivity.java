@@ -233,12 +233,14 @@ public final class MainActivity extends Activity {
     private void steps() {
         LinearLayout strip = row();
         for (int i = 1; i <= STEP_LABELS.length; i++) {
+            if(quick && (i==DOMAIN || i==DNSHE))continue;
+            int step = quick && i==DEPLOY ? 2 : i;
             final int destination = i;
-            Button item = action(i == screen ? "第 " + i + " 步" : Integer.toString(i), false,
+            Button item = action(i == screen ? "第 " + step + " 步" : Integer.toString(step), false,
                     () -> { if (screen != destination) render(destination); });
             item.setTextSize(12);
             item.setTextColor(i == screen ? accent : muted);
-            item.setContentDescription("第 " + i + " 步 " + STEP_LABELS[i - 1] + (i == screen ? " 当前步骤" : ""));
+            item.setContentDescription("第 " + step + " 步 " + STEP_LABELS[i - 1] + (i == screen ? " 当前步骤" : ""));
             item.setGravity(Gravity.CENTER);
             item.setBackground(shape(i == screen ? panel : surface, i == screen ? accent : border, 12));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(48), 1);
@@ -248,29 +250,84 @@ public final class MainActivity extends Activity {
         append(body, strip, 0);
     }
 
+    private boolean quick;
+    private org.json.JSONObject restoring;
+    private String originalSite = "";
+
     private void home() {
         card();
-        heading("部署自己的\nCloudflare Pages 站点");
-        copy("在手机上完成 Cloudflare 授权、DNSHE 域名配置和站点部署。");
-        button(runAttempted ? "查看本次部署  →" : "开始部署  →", true,
-                () -> { if (runAttempted) render(PROGRESS); else confirmDeploymentNetwork(); });
+        title("CLOUDFLARE  /  PAGES");
+        heading("部署 edgetunnel");
+        copy("用自己的账户发布站点，向导自动准备 KV 和 Pages。");
+        if (runAttempted) {
+            button("查看本次部署  →",true,()->render(PROGRESS));
+            button("开始新站点",false,this::confirmReset);
+        } else {
+            if (getSharedPreferences("resume",MODE_PRIVATE).contains("data"))
+                button("继续上次部署",true,()->{
+                    try { begin(SavedSite.unseal(this,"resume"),false); }
+                    catch(Exception e){ message("无法读取本机进度，请检查原设备或开始新部署。"); }
+                });
+            button("快速部署  →",true,()->begin(null,true));
+            copy("推荐 · 授权后设置密码，无需域名。");
+            button("自定义域名部署",false,()->begin(null,false));
+            copy("使用 DNSHE 域名和 API 凭据。");
+        }
+        statusLine();
         card();
-        title("部署流程");
-        guideLine("1", "授权 Cloudflare", "连接你自己的账号");
-        guideLine("2", "准备 DNSHE 域名", "注册域名并创建 API 授权");
-        guideLine("3", "部署并管理", "发布 Pages，绑定域名，打开后台");
-        card();
-        title("更多");
+        title("常用操作");
+        button("管理已有站点",false,()->openManage(HOME));
+        button("视频教程 ↗",false,()->open("https://www.bilibili.com/video/BV15PywzsEAk/"));
         button("项目网站 ↗", false, () -> open(SITE));
         button("检查更新 · v" + currentVersion(), false, () -> checkForUpdates(true));
     }
 
-    private void confirmDeploymentNetwork() {
-        dialog().setTitle("开始部署前")
-                .setMessage("请先开启 VPN 或代理，并确认 Cloudflare 和 DNSHE 均可正常访问。\n\n使用 VPN 或代理服务时，请遵守所在地适用的法律法规。")
+    private void begin(org.json.JSONObject record,boolean fast) {
+        if(busy)return;
+        String target=record==null ? "" : "\n目标项目  "+record.optString("project");
+        String warning=getSharedPreferences("resume",MODE_PRIVATE).contains("data") &&
+                (record==null || !record.has("account")) ? "\n新部署将替换本机上次的恢复记录。" : "";
+        AlertDialog notice=dialog().setTitle("开始部署前")
+                .setMessage("请开启 VPN 或代理，确认 Cloudflare 和 DNSHE 可访问。快速部署只需 Cloudflare。请遵守当地法规。"+target+warning+"\n\n正在检测网络…")
                 .setNegativeButton("暂不部署", null)
-                .setPositiveButton("已准备好，继续", (notice, which) -> render(AUTH))
-                .show();
+                .setPositiveButton("已准备好，继续", (d, which) -> {
+                    restoring=record;
+                    quick=record==null ? fast : !record.optBoolean("ready") && !record.optBoolean("bind");
+                    domain=key=secret=password=boundDomain=submittedPassword=deployedPassword=originalSite="";
+                    deployment=null;
+                    oauthSession=null;
+                    token=verifiedAccount=verifiedToken="";
+                    runAttempted=pending=pagesReady=domainActive=false;
+                    domainCheckUntil=0;
+                    waitStarted=totalTime=runStarted=0;
+                    account=record==null?"":record.optString("account");
+                    progressMessage="";
+                    completedPhase=failedPhase=phase=0;
+                    java.util.Arrays.fill(phaseTimes,0);
+                    render(AUTH);
+                }).show();
+        new Thread(()->{
+            String summary="Cloudflare  "+Diagnostics.probe("https://api.cloudflare.com/")+
+                    "\nDNSHE  "+Diagnostics.probe("https://api005.dnshe.com/");
+            runOnUiThread(()->{if(notice.isShowing())notice.setMessage("请先开启 VPN 或代理，确认 Cloudflare 和 DNSHE 可访问。快速部署只需 Cloudflare。请遵守当地法规。"+target+warning+"\n\n"+summary);});
+        },"network-check").start();
+    }
+
+    private void bindSite(SavedSite.Site site) {
+        String host=SiteAuth.domain(site.url);
+        if(!host.matches("[a-z0-9-]+\\.pages\\.dev")){
+            message("请先添加原始项目的 pages.dev 站点。");return;
+        }
+        try {
+            begin(new org.json.JSONObject().put("project",host.split("\\.")[0]).put("ready",true)
+                    .put("admin",site.password).put("source",site.url).put("bind",true),false);
+        } catch(Exception e){ message("无法读取项目。"); }
+    }
+
+    private void checkpoint(Deployment current,String admin,String target,boolean ready,boolean waiting) throws Exception {
+        SavedSite.seal(this,"resume",current.snapshot().put("account",verifiedAccount)
+                .put("admin",admin).put("domain",target).put("ready",ready)
+                .put("bind",!target.isEmpty()).put("pending",waiting).put("source",originalSite));
     }
 
     private String currentVersion() {
@@ -322,6 +379,7 @@ public final class MainActivity extends Activity {
     private void authorization() {
         card();
         heading("授权 Cloudflare");
+        if(restoring!=null)copy("继续项目 · "+restoring.optString("project")+"，请使用原账户。");
         if (cloudflareOAuth.configured()) {
             copy("在浏览器选择部署账号并确认权限，完成后返回应用继续。");
             button("在浏览器授权 Cloudflare ↗", true, this::startCloudflareOAuth);
@@ -445,6 +503,13 @@ public final class MainActivity extends Activity {
                     selected = new Deployment(selectedAccount, Deployment.readBytes(worker));
                 }
             }
+            org.json.JSONObject saved=restoring;
+            if(saved!=null){
+                if(!selectedAccount.equalsIgnoreCase(saved.optString("account",selectedAccount)))
+                    throw new IOException("请重新授权原部署账户。");
+                selected.restore(saved);
+                if(saved.optBoolean("ready") || saved.optBoolean("created"))selected.verifyHost(credential);
+            }
             selected.verify(credential);
             final Deployment checked = selected;
             return () -> {
@@ -453,7 +518,26 @@ public final class MainActivity extends Activity {
                 verifiedToken = manualToken;
                 oauthSession = session;
                 cloudflareOAuth.cancel();
-                if (!forProgress) render(DOMAIN);
+                if(saved!=null){
+                    restoring=null;
+                    originalSite=saved.optString("source");
+                    pagesReady=saved.optBoolean("ready");
+                    domain=saved.optString("domain");
+                    runAttempted=true;
+                    bindOnRetry=saved.optBoolean("bind");
+                    if(pagesReady){
+                        deployedPassword=saved.optString("admin");
+                        completedPhase=3;
+                        if(originalSite.isEmpty())rememberDeploymentSite(pagesAdminUrl(checked),"");
+                    } else submittedPassword=saved.optString("admin");
+                    if(saved.optBoolean("pending")){
+                        boundDomain=domain;
+                        render(PROGRESS);
+                        finish(false,true,"已恢复，正在等待域名验证。");
+                        checkDomainStatus();
+                    }else render(DEPLOY);
+                }
+                else if (!forProgress) render(quick ? DEPLOY : DOMAIN);
                 else render(pending ? PROGRESS : DEPLOY);
             };
         });
@@ -511,11 +595,14 @@ public final class MainActivity extends Activity {
             button("开始新站点", false, this::confirmReset);
             return;
         }
-        copy("填入 DNSHE 凭据和管理员密码。Pages 发布完成后即可先用 pages.dev 后台，域名可等验证完成后再使用。");
-        if (!boundDomain.isEmpty()) copy("本次部署的域名为 " + boundDomain + "，可修改 DNSHE 凭据后继续绑定。");
-        if (boundDomain.isEmpty()) field("完整域名", "例如 myhome.ccwu.cc", domain, false, v -> domain = normalizeDomain(v));
-        field("DNSHE API Key", "粘贴 API Key", key, true, v -> key = v.trim());
-        field("DNSHE API Secret", "粘贴 API Secret", secret, true, v -> secret = v.trim());
+        if(quick && !pagesReady) copy("快速部署 · 设置密码后将自动生成 pages.dev 地址。");
+        else {
+            copy("填入 DNSHE 凭据和管理员密码。Pages 发布完成后即可先用 pages.dev 后台，域名可等验证完成后再使用。");
+            if (!boundDomain.isEmpty()) copy("本次部署的域名为 " + boundDomain + "，可修改 DNSHE 凭据后继续绑定。");
+            if (boundDomain.isEmpty()) field("完整域名", "例如 myhome.ccwu.cc", domain, false, v -> domain = normalizeDomain(v));
+            field("DNSHE API Key", "粘贴 API Key", key, true, v -> key = v.trim());
+            field("DNSHE API Secret", "粘贴 API Secret", secret, true, v -> secret = v.trim());
+        }
         if (!pagesReady && submittedPassword.isEmpty()) {
             EditText adminPassword = field("后台管理员密码", "至少 12 个字符", password, true, v -> password = v);
             button("生成强密码", false, () -> adminPassword.setText(generatePassword()));
@@ -524,18 +611,18 @@ public final class MainActivity extends Activity {
             copy(pagesReady ? "Pages 已发布，此处可继续配置自定义域名。" : "本次部署会继续使用已提交的管理员密码。");
         }
         statusLine();
-        button(pagesReady ? "绑定域名" : runAttempted ? "继续部署" : "开始自动部署",
-                true, () -> startDeploy(true));
-        if (!pagesReady && !runAttempted) {
+        button(pagesReady ? "绑定域名" : runAttempted ? "继续部署" : quick ? "发布 Pages" : "开始自动部署",
+                true, () -> startDeploy(!quick || pagesReady));
+        if (!quick && !pagesReady && !runAttempted) {
             button("暂时只发布 Pages", false, () -> startDeploy(false));
         }
         if (runAttempted) button("查看部署进度", false, () -> render(PROGRESS));
         if (runAttempted) button("开始新站点", false, this::confirmReset);
-        button("上一步", false, () -> render(DNSHE));
+        button("上一步", false, () -> render(quick ? AUTH : DNSHE));
     }
 
     private void startDeploy(boolean withDomain) {
-        if (oauthSession == null && (deployment == null || !token.equals(verifiedToken) || !account.equalsIgnoreCase(verifiedAccount))) {
+        if (restoring!=null || (oauthSession == null && (deployment == null || !token.equals(verifiedToken) || !account.equalsIgnoreCase(verifiedAccount)))) {
             render(AUTH);
             message("请先完成 Cloudflare 授权，再开始部署。");
             return;
@@ -566,12 +653,18 @@ public final class MainActivity extends Activity {
         final boolean publish = !pagesReady;
         final Deployment current = deployment;
         background("正在开始部署…", () -> {
+            String target=withDomain?selectedDomain:"";
+            checkpoint(current,publish?admin:deployedPassword,target,!publish,false);
             if (publish) {
                 runOnUiThread(() -> setPhase(1));
                 String credential = session == null ? manualToken : session.accessToken();
                 current.verify(credential);
-                current.deploy(credential, admin, stage -> runOnUiThread(() -> setPhase(stage)));
+                current.checkpoint=()->checkpoint(current,admin,target,false,false);
+                try { current.deploy(credential, admin, stage -> runOnUiThread(() -> setPhase(stage))); }
+                finally { current.checkpoint=()->{}; }
+                checkpoint(current,admin,target,true,false);
                 runOnUiThread(() -> {
+                    quick=false;
                     pagesReady = true;
                     deployedPassword = admin;
                     rememberDeploymentSite(pagesAdminUrl(current), "");
@@ -586,6 +679,7 @@ public final class MainActivity extends Activity {
                 String credential = session == null ? manualToken : session.accessToken();
                 current.bind(credential, selectedDomain, apiKey, apiSecret,
                         () -> runOnUiThread(() -> boundDomain = selectedDomain));
+                checkpoint(current,publish?admin:deployedPassword,target,true,true);
                 return readDomainStatus(current, credential, selectedDomain);
             }
             return () -> finish(false, false, "Pages 已上线，可以打开后台。");
@@ -651,11 +745,13 @@ public final class MainActivity extends Activity {
             domainCheckUntil = SystemClock.elapsedRealtime() + 5 * 60_000;
         }
         pending = waits;
-        domainActive = active;
         if (active) {
             completedPhase = 4;
-            rememberDeploymentSite("https://" + boundDomain + "/admin", pagesAdminUrl(deployment));
+            rememberDeploymentSite("https://" + boundDomain + "/admin", originalSite.isEmpty()?pagesAdminUrl(deployment):originalSite);
         }
+        if(!waits && pagesReady && savedSiteError.isEmpty())
+            getSharedPreferences("resume",MODE_PRIVATE).edit().clear().apply();
+        domainActive = active;
         progressMessage = detail;
         if (!managementMode) render(PROGRESS);
         else if (active && screen == MANAGE) render(MANAGE);
@@ -757,7 +853,11 @@ public final class MainActivity extends Activity {
                     failedPhase = completedPhase = phase = 0;
                     waitStarted = totalTime = 0;
                     java.util.Arrays.fill(phaseTimes, 0);
-                    render(AUTH);
+                    quick=false;
+                    restoring=null;
+                    originalSite=domain=key=secret="";
+                    getSharedPreferences("resume",MODE_PRIVATE).edit().clear().apply();
+                    render(HOME);
                 }).show();
     }
 
@@ -789,6 +889,12 @@ public final class MainActivity extends Activity {
                 LinearLayout.LayoutParams space = new LinearLayout.LayoutParams(dp(46), dp(54));
                 space.leftMargin = dp(6); line.addView(menu, space); append(section, line, 0);
                 if (!site.note.isEmpty()) copy(site.note);
+                button("检测站点状态",false,()->background("正在检测 HTTPS…",()->{
+                    String report=Diagnostics.probe(site.url);
+                    return ()->dialog().setTitle(SiteAuth.domain(site.url)).setMessage(report).setPositiveButton("知道了",null).show();
+                }));
+                if(SiteAuth.domain(site.url).endsWith(".pages.dev"))
+                    button("追加自定义域名",false,()->bindSite(site));
             }
         } catch (Exception e) { savedSiteError = "保存的站点无法解密，请清除本机记录后重新添加。"; }
         card(); statusLine();
@@ -846,6 +952,9 @@ public final class MainActivity extends Activity {
         dialog().setTitle("移除站点？").setMessage(SiteAuth.domain(site.url))
             .setPositiveButton("移除", (d,w) -> {
                 try {
+                    org.json.JSONObject saved=SavedSite.unseal(this,"resume");
+                    if(saved!=null && SiteAuth.domain(site.url).equals(saved.optString("project")+".pages.dev"))
+                        getSharedPreferences("resume",MODE_PRIVATE).edit().clear().apply();
                     SavedSite.remove(this,site.url);
                     android.webkit.CookieManager.getInstance().setCookie(SiteAuth.origin(site.url),
                         "auth=; Path=/; Max-Age=0; Secure; HttpOnly", ok -> android.webkit.CookieManager.getInstance().flush());
@@ -1029,7 +1138,7 @@ public final class MainActivity extends Activity {
             case SITE_EDIT: render(MANAGE); break;
             case MANAGE: render(deploymentScreen); break;
             case PROGRESS: render(DEPLOY); break;
-            case DEPLOY: render(DNSHE); break;
+            case DEPLOY: render(quick ? AUTH : DNSHE); break;
             case DNSHE: render(DOMAIN); break;
             case DOMAIN: render(AUTH); break;
             case AUTH: render(HOME); break;
@@ -1201,7 +1310,7 @@ public final class MainActivity extends Activity {
                     if (screen == PROGRESS) {
                         failedPhase = phase;
                         stopProgress();
-                        progressMessage = reason;
+                        progressMessage = reason + "\n" + Diagnostics.advice(String.valueOf(reason),failedPhase);
                         if (!managementMode) render(PROGRESS);
                     } else {
                         updateControls(shell, !siteVerifying);

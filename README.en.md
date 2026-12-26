@@ -19,6 +19,7 @@
   </p>
   <p>
     <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/latest"><img src="https://img.shields.io/github/v/release/lomgzhijie/OpenProxySetup?style=flat-square&amp;color=4263eb" alt="Latest release" /></a>
+    <img src="https://img.shields.io/github/downloads/lomgzhijie/OpenProxySetup/total?style=flat-square" alt="Release downloads" />
     <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square" alt="Windows 10 / 11" />
     <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square" alt="Android 8.0+" />
   </p>
@@ -29,9 +30,9 @@
     <a href="vendor/edgetunnel/LICENSE"><img src="https://img.shields.io/badge/edgetunnel-GPL--2.0-blue?style=flat-square" alt="edgetunnel: GPL-2.0" /></a>
   </p>
   <p>
-    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-setup.exe"><strong>⬇ Windows download</strong></a>
+    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-setup.exe"><strong>⬇ Windows download</strong></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-android-v0.3.14.apk"><strong>⬇ Android download</strong></a>
+    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-android-v0.4.0.apk"><strong>⬇ Android download</strong></a>
   </p>
 </div>
 
@@ -39,27 +40,28 @@
 
 ## Quick start
 
+[Video · previous four-step flow](https://www.bilibili.com/video/BV15PywzsEAk/)
+
 **What you get.** A Cloudflare Pages site running [edgetunnel](https://github.com/cmliu/edgetunnel), a KV store for settings and an admin dashboard with nodes and subscription links.
 
 **Before you start.** Use Windows 10/11 x64 or Android 8.0+. Sign up for [Cloudflare](https://dash.cloudflare.com/sign-up) and check that your VPN or proxy can reach Cloudflare and [DNSHE](https://my.dnshe.com/).
 
-1. [Download](https://openproxysetup.ccwu.cc/#downloads) and install the Windows installer or Android APK. Select **开始部署** and confirm the network prompt.
+1. [Download](https://openproxysetup.ccwu.cc/#downloads) and install the Windows installer or Android APK. Select **快速部署** and confirm the network prompt.
 2. Authorize Cloudflare in your browser. Return to the app, select **我已完成授权，继续** on Windows and choose the target account if prompted.
-3. Leave the domain and DNSHE fields blank. Select **下一步** on steps 2 and 3. Save an admin password of at least 12 characters and select **暂时只发布 Pages**.
+3. Set and save an admin password of at least 12 characters in step 2. Select **发布 Pages**.
 4. Once Pages is live, open the displayed `pages.dev` address at `/admin`. Sign in with that password, copy the subscription link into a compatible client, refresh and test the connection. Keep passwords, keys and subscription links private.
 
-**Optional custom domain.** In step 3, enter your full DNSHE domain and the API Key and API Secret from **域名管理 → API 管理**. Set the password and select **开始自动部署**. If Pages is already live, use **绑定域名** on the progress screen. Retry verification with **重新验证** after a minute, then sign in at the custom domain’s `/admin` once verified.
+**Optional custom domain.** Choose **自定义域名部署** on the home screen, then enter your full DNSHE domain and the API Key and API Secret from **域名管理 → API 管理**. Set the password and select **开始自动部署**. If Pages is already live, use **绑定域名** on the progress screen. Retry verification with **重新验证** after a minute, then sign in at the custom domain’s `/admin` once verified.
 
 The project provides a deployment wizard. Each user deploys to their own Cloudflare account. Shared nodes, accounts, and hosting are outside the scope of the project.
 
 <!-- github-only-start -->
 ## Interface preview
 
-<p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup demo" /></p>
+<p align="center"><img src="assets/readme/home-150.png" width="800" alt="Windows v1.5.0" /></p>
 
 <details>
-<summary>Show static screenshots (Windows / Android)</summary>
-<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows deployment wizard" /></p>
+<summary>Show static screenshots (Android)</summary>
 <p align="center"><img src="assets/readme/android-preview.png" width="300" alt="Android authorization wizard" /></p>
 </details>
 
@@ -68,7 +70,15 @@ Windows and Android app interfaces; use the links above to download the stable i
 
 The project provides a deployment wizard. Each user deploys to their own Cloudflare account. Shared nodes, accounts, and hosting are outside the scope of the project.
 
-New in this release: generate strong passwords, normalize domain input, check domain status every 30 seconds on the foreground progress page for up to five minutes, add site notes, copy dashboard URLs, and copy redacted diagnostics. Windows supports Pages-only deployment and Cloudflare account selection or switching; Android collapses the manual token form by default. Editing and verifying a saved site replaces its temporary address with the custom domain, which remains preferred when opening the Pages fallback.
+## FAQ
+
+**Interrupted?** Choose **继续上次部署** and authorize the original account again. Only the latest unfinished job is kept. Progress and the admin password are encrypted locally. Cloudflare tokens and DNSHE credentials are excluded from the checkpoint. Re-enter DNSHE credentials when needed.
+
+**Adding a domain?** Select the original pages.dev site in management and choose **追加域名** or **追加自定义域名**. Reauthorize before binding.
+
+**Checking connectivity?** Both services are checked on entry. Quick deployment only needs Cloudflare. A site check reports TLS validation, HTTP status and latency via HEAD. A response does not verify account permissions. Follow the error hints and verify downloads against SHA256SUMS.txt.
+
+The platform instructions below cover **自定义域名部署**.
 
 The app checks for updates at startup and shows a dialog when a newer version is available. Choose Download update, Visit website, or Later. You can also check manually from the Android home screen or the Windows footer. Open the downloaded installer to update. This feature starts with Android v0.3.5 and Windows v1.4.1.
 
@@ -91,7 +101,7 @@ Both platforms need network access to Cloudflare and DNSHE. The deployed site ca
 
 ### Download and install
 
-Requires **Android 8.0 or later**. Download the [Android v0.3.14 APK](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-android-v0.3.14.apk) and open it on your phone to install or update the app.
+Requires **Android 8.0 or later**. Download the [Android v0.4.0 APK](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-android-v0.4.0.apk) and open it on your phone to install or update the app.
 
 ### First deployment
 
@@ -114,9 +124,9 @@ The Windows embedded dashboard requires Microsoft Edge WebView2 Runtime, normall
 
 ## Install and use on Windows
 
-Selecting Start deployment on the home screen opens a reminder to enable a VPN or proxy that can reach both Cloudflare and DNSHE, and to follow applicable local laws. The admin dashboard remains directly accessible. Successful deployments are added to the site list automatically. Existing sites can be added and verified manually. Switch to Manage at the top right to open a saved site or add and verify another site.
+Selecting Quick deployment on the home screen opens a reminder to enable a VPN or proxy that can reach both Cloudflare and DNSHE, and to follow applicable local laws. The admin dashboard remains directly accessible. Successful deployments are added to the site list automatically. Existing sites can be added and verified manually. Switch to Manage at the top right to open a saved site or add and verify another site.
 
-1. Download the [Windows x64 installer](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-setup.exe), double-click it, and select an installation location. Setup creates a `自建机场` folder and opens the wizard. To reopen the app, double-click `OpenProxySetup.exe` in that folder.
+1. Download the [Windows x64 installer](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-setup.exe), double-click it, and select an installation location. Setup creates a `自建机场` folder and opens the wizard. To reopen the app, double-click `OpenProxySetup.exe` in that folder.
 2. In step 1, select “开始 Cloudflare 授权” (Start Cloudflare authorization), sign up for or sign in to [Cloudflare](https://dash.cloudflare.com/sign-up) in your browser, and complete authorization. Return to the wizard and select “我已完成授权，继续” (I’ve authorized, continue). Once authorization is confirmed, obtain a domain from [DNSHE](https://my.dnshe.com/) in step 2 and create an API Key and API Secret under Domain Management → API Management in step 3. Enter your Cloudflare credentials on the Cloudflare website.
 3. Enter the DNSHE domain, API Key, API Secret, and an administrator password of at least 12 characters. Start deployment. The app creates KV, Pages, and the secret, deploys the site, requests the custom domain binding in Pages, and uses the DNSHE API to add a CNAME pointing to `pages.dev`. Existing conflicting DNS records are preserved.
 4. When deployment succeeds, open the displayed admin address and sign in with the password you set. Copy a node or subscription link from the dashboard and import it into a compatible client. Available formats depend on the upstream version used for deployment. Use the displayed `pages.dev` address while the custom domain is taking effect.
@@ -148,7 +158,7 @@ The platform and client list follows the [upstream edgetunnel documentation](htt
 
 Extract the entire `OpenProxySetup-windows-x64-portable.zip` archive and double-click `OpenProxySetup.exe`. Keep the EXE, `runtime`, `vendor`, and scripts in the same directory. The app uses Windows’ .NET Framework and Windows PowerShell 5.1. If it fails to launch, run `启动应用.cmd` to see the error.
 
-You can also download the [v1.4.5 CMD edition](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-cmd-v1.4.5.zip). Extract the entire ZIP and double-click `OpenProxySetup.cmd`.
+You can also download the [v1.5.0 CMD edition](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-cmd-v1.5.0.zip). Extract the entire ZIP and double-click `OpenProxySetup.cmd`.
 
 ## Packaging for maintainers
 

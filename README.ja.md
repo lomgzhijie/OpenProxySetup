@@ -19,6 +19,7 @@
   </p>
   <p>
     <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/latest"><img src="https://img.shields.io/github/v/release/lomgzhijie/OpenProxySetup?style=flat-square&amp;color=4263eb" alt="Latest release" /></a>
+    <img src="https://img.shields.io/github/downloads/lomgzhijie/OpenProxySetup/total?style=flat-square" alt="Release downloads" />
     <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square" alt="Windows 10 / 11" />
     <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square" alt="Android 8.0+" />
   </p>
@@ -29,9 +30,9 @@
     <a href="vendor/edgetunnel/LICENSE"><img src="https://img.shields.io/badge/edgetunnel-GPL--2.0-blue?style=flat-square" alt="edgetunnel: GPL-2.0" /></a>
   </p>
   <p>
-    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-setup.exe"><strong>⬇ Windows をダウンロード</strong></a>
+    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-setup.exe"><strong>⬇ Windows をダウンロード</strong></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-android-v0.3.14.apk"><strong>⬇ Android をダウンロード</strong></a>
+    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-android-v0.4.0.apk"><strong>⬇ Android をダウンロード</strong></a>
   </p>
 </div>
 
@@ -39,27 +40,28 @@
 
 ## クイックスタート
 
+[動画（旧版の4ステップ）](https://www.bilibili.com/video/BV15PywzsEAk/)
+
 **完成すると** Cloudflare Pages 上で [edgetunnel](https://github.com/cmliu/edgetunnel) が動作し、設定は KV に保存されます。管理画面でノードとサブスクリプションリンクを確認できます。
 
 **事前準備** Windows 10/11 x64 または Android 8.0 以上の端末と [Cloudflare](https://dash.cloudflare.com/sign-up) アカウントを用意し、VPN またはプロキシ経由で Cloudflare と [DNSHE](https://my.dnshe.com/) を開けることを確認します。
 
-1. [公式サイト](https://openproxysetup.ccwu.cc/#downloads)から Windows 版または Android APK をインストールし、「开始部署」を押してネットワークの案内を確認します。
+1. [公式サイト](https://openproxysetup.ccwu.cc/#downloads)から Windows 版または Android APK をインストールし、「快速部署」を押してネットワークの案内を確認します。
 2. ブラウザーで Cloudflare のアクセスを許可し、アプリに戻ります。Windows では「我已完成授权，继续」を押し、アカウント一覧が出たら対象を選びます。
-3. 手順 2 と 3 ではドメインと DNSHE の欄を空にして「下一步」を押します。12 文字以上の管理者パスワードを設定して控え、「暂时只发布 Pages」を選びます。
+3. 手順 2 で 12 文字以上の管理者パスワードを設定して控え、「发布 Pages」を押します。
 4. 公開後、表示された `pages.dev` の `/admin` にそのパスワードでログインします。対応クライアントにリンクを取り込み、サブスクリプションを更新して接続を確認します。パスワード、鍵、リンクは公開しないでください。
 
-**独自ドメインを使う場合** 上記の 3 で DNSHE の完全なドメイン名と「域名管理 → API 管理」で作成した API Key と API Secret を入力し、パスワードを設定して「开始自动部署」を押します。公開済みなら進行状況画面の「绑定域名」を使います。1 分後に「重新验证」で再確認できます。認証後、独自ドメインの `/admin` にログインします。
+**独自ドメインを使う場合** ホームの「自定义域名部署」を選び、 DNSHE の完全なドメイン名と「域名管理 → API 管理」で作成した API Key と API Secret を入力し、パスワードを設定して「开始自动部署」を押します。公開済みなら進行状況画面の「绑定域名」を使います。1 分後に「重新验证」で再確認できます。認証後、独自ドメインの `/admin` にログインします。
 
 本プロジェクトが提供するのはデプロイウィザードです。各ユーザーは自分の Cloudflare アカウントにデプロイします。共有ノード、アカウント、クラウドサービスの提供は対象外です。
 
 <!-- github-only-start -->
 ## 画面プレビュー
 
-<p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup デモ" /></p>
+<p align="center"><img src="assets/readme/home-150.png" width="800" alt="Windows v1.5.0" /></p>
 
 <details>
-<summary>静止スクリーンショットを表示（Windows / Android）</summary>
-<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows デプロイウィザード" /></p>
+<summary>静止スクリーンショットを表示（Android）</summary>
 <p align="center"><img src="assets/readme/android-preview.png" width="300" alt="Android 認証ウィザード" /></p>
 </details>
 
@@ -68,7 +70,15 @@ Windows と Android の画面です。上のリンクから正式版をダウン
 
 本プロジェクトが提供するのはデプロイウィザードです。各ユーザーは自分の Cloudflare アカウントにデプロイします。共有ノード、アカウント、クラウドサービスの提供は対象外です。
 
-今回の更新：強力なパスワードの生成、ドメイン入力の整形、前面の進行状況画面での30秒ごとのドメイン確認（最大5分）、サイトのメモ、管理画面URLのコピー、機密情報を除いた診断情報に対応しました。Windows は Pages のみの公開と Cloudflare アカウントの選択・切り替えに対応し、Android の手動トークン入力は初期状態で折りたたまれます。保存済みサイトを編集して認証すると独自ドメインに置き換わり、一時的な Pages アドレスを開いても独自ドメインを保持します。
+## よくある質問
+
+**中断したら？** 「继续上次部署」を選択し、元のアカウントで再認証します。保存するのは直近の未完了の作業だけです。進捗と管理者パスワードは端末内で暗号化します。復元データには Cloudflare トークンと DNSHE の鍵を含めません。必要な場合は再入力してください。
+
+**ドメインを追加するには？** 管理画面で元の pages.dev サイトを選択し、「追加域名」または「追加自定义域名」から再認証します。
+
+**接続確認は？** 開始時に両サービスを確認します。簡易公開には Cloudflare のみ必要です。管理画面で HEAD による証明書の検証結果、HTTP 状態、応答時間を確認できます。権限は別途確認してください。
+
+以下は「自定义域名部署」の手順です。
 
 起動時に新しいバージョンを確認し、更新があればダイアログを表示します。「下载更新」（更新をダウンロード）、「前往官网」（公式サイト）、「稍后」（後で）を選べます。Android のホーム画面や Windows のウィンドウ下部からも確認できます。ダウンロードしたインストーラーを開いて更新します。この機能は Android v0.3.5 と Windows v1.4.1 以降で利用できます。
 
@@ -91,7 +101,7 @@ Windows と Android の画面です。上のリンクから正式版をダウン
 
 ### ダウンロードとインストール
 
-**Android 8.0 以降**に対応しています。[Android v0.3.14 の APK](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-android-v0.3.14.apk) をダウンロードし、スマートフォンで開いてインストールまたは更新します。
+**Android 8.0 以降**に対応しています。[Android v0.4.0 の APK](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-android-v0.4.0.apk) をダウンロードし、スマートフォンで開いてインストールまたは更新します。
 
 ### 初回デプロイ
 
@@ -116,7 +126,7 @@ Windows の内蔵管理画面には Microsoft Edge WebView2 Runtime が必要で
 
 ホーム画面でデプロイ開始を選ぶと、Cloudflare と DNSHE の両方にアクセスできる VPN またはプロキシを有効にし、適用される現地の法令を守るよう案内するダイアログが表示されます。「后台管理」（管理画面）には直接進めます。デプロイ後はサイトが管理一覧に自動追加されます。右上の「管理」で保存済みサイトを開くか、別のサイトを追加・検証できます。
 
-1. [Windows x64 インストーラー](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-setup.exe)をダウンロードして実行し、インストール先を選択します。「自建机场」フォルダーが作られ、ウィザードが開きます。次回からはフォルダー内の `OpenProxySetup.exe` をダブルクリックします。
+1. [Windows x64 インストーラー](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-setup.exe)をダウンロードして実行し、インストール先を選択します。「自建机场」フォルダーが作られ、ウィザードが開きます。次回からはフォルダー内の `OpenProxySetup.exe` をダブルクリックします。
 2. 手順 1 で「开始 Cloudflare 授权」を選び、ブラウザーで [Cloudflare](https://dash.cloudflare.com/sign-up) に登録またはログインして認証します。ウィザードに戻り「我已完成授权，继续」を選びます。認証が確認されたら、手順 2 で [DNSHE](https://my.dnshe.com/) のドメインを取得し、手順 3 の「ドメイン管理 → API 管理」で API Key と API Secret を作成します。Cloudflare の認証情報は Cloudflare のサイトで入力します。
 3. DNSHE ドメイン、API Key、API Secret、12 文字以上の管理者パスワードを入力してデプロイを開始します。アプリが KV、Pages、シークレットを作成してデプロイし、Pages にカスタムドメインの関連付けを申請します。さらに DNSHE API で `pages.dev` を指す CNAME を追加します。競合する既存の DNS レコードは保持されます。
 4. デプロイ完了後、表示された管理画面を開き、設定したパスワードでログインします。ノードまたはサブスクリプションリンクをコピーし、対応クライアントにインポートします。利用できる形式はデプロイ時の上流バージョンに依存します。カスタムドメインが有効になるまでは、表示された `pages.dev` アドレスを使えます。
@@ -148,7 +158,7 @@ DNSHE の API Key と API Secret は CNAME の追加に必要です。アプリ�
 
 `OpenProxySetup-windows-x64-portable.zip` をすべて展開し、`OpenProxySetup.exe` をダブルクリックします。EXE、`runtime`、`vendor`、各スクリプトは同じフォルダーに置いてください。Windows の .NET Framework と Windows PowerShell 5.1 を使用します。起動に失敗した場合は、`启动应用.cmd` を実行してエラーを確認できます。
 
-[v1.4.5 CMD 版](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-cmd-v1.4.5.zip)も利用できます。ZIP をすべて展開し、`OpenProxySetup.cmd` をダブルクリックしてください。
+[v1.5.0 CMD 版](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-cmd-v1.5.0.zip)も利用できます。ZIP をすべて展開し、`OpenProxySetup.cmd` をダブルクリックしてください。
 
 ## メンテナー向けのパッケージ作成
 

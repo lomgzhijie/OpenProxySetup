@@ -27,7 +27,7 @@ final class Deployment {
     private static final int READ_TIMEOUT_MS = 30_000;
     private static final int PAGES_UPLOAD_TIMEOUT_MS = 120_000;
     private final String accountUrl;
-    private final String project = "openproxysetup-" + UUID.randomUUID().toString().substring(0, 13).replace("-", "");
+    private String project = "openproxysetup-" + UUID.randomUUID().toString().substring(0, 13).replace("-", "");
     private final byte[] worker;
     private String kvId;
     private boolean kvAttempted;
@@ -42,6 +42,29 @@ final class Deployment {
         }
         accountUrl = CLOUDFLARE + account;
         this.worker = worker;
+    }
+
+    interface Checkpoint { void save() throws Exception; }
+    Checkpoint checkpoint = () -> {};
+    JSONObject snapshot() throws Exception {
+        return json("project",project,"kv",kvId,"upload",uploadMarker,"id",deploymentId,
+                "created",projectReady,"kvAttempt",kvAttempted,"projectAttempt",projectAttempted);
+    }
+    void restore(JSONObject data) throws Exception {
+        String name = data.getString("project");
+        if (!name.matches("[a-z0-9][a-z0-9-]{0,61}[a-z0-9]|[a-z0-9]")) throw new IOException("项目名无效");
+        project = name;
+        kvId = data.optString("kv",null);
+        uploadMarker = data.optString("upload",null);
+        deploymentId = data.optString("id",null);
+        projectReady = data.optBoolean("created");
+        kvAttempted = data.optBoolean("kvAttempt");
+        projectAttempted = data.optBoolean("projectAttempt");
+    }
+    void verifyHost(String token) throws Exception {
+        JSONObject info = cloudflare("核对 Pages 站点",path(),"GET",token,null).getJSONObject("result");
+        if (!pagesHost().equalsIgnoreCase(info.optString("subdomain")))
+            throw new IOException("站点地址与授权项目不符，请核对原账户和 Pages 地址。");
     }
 
     String pagesHost() {
@@ -69,11 +92,13 @@ final class Deployment {
             }
             if (kvId == null) {
                 kvAttempted = true;
+                checkpoint.save();
                 kvId = cloudflare("创建 KV", "/storage/kv/namespaces", "POST", token, json("title", title))
                         .getJSONObject("result").getString("id");
             }
         }
 
+        checkpoint.save();
         progress.accept(3);
         if (projectAttempted && !projectReady) {
             try {
@@ -89,6 +114,7 @@ final class Deployment {
                     "kv_namespaces", json("KV", json("namespace_id", kvId)),
                     "env_vars", json("ADMIN", json("type", "secret_text", "value", password)));
             projectAttempted = true;
+            checkpoint.save();
             cloudflare("创建 Pages 项目", "/pages/projects", "POST", token,
                     json("name", project, "production_branch", "main",
                             "deployment_configs", json("production", config)));
@@ -110,6 +136,7 @@ final class Deployment {
         }
         if (deploymentId == null) {
             if (uploadMarker == null) uploadMarker = "Open Proxy Setup Android " + UUID.randomUUID();
+            checkpoint.save();
             String boundary = "OpenProxySetup" + UUID.randomUUID().toString().replace("-", "");
             ByteArrayOutputStream form = new ByteArrayOutputStream();
             part(form, boundary, "branch", null, "main".getBytes(StandardCharsets.UTF_8));
@@ -122,6 +149,7 @@ final class Deployment {
                     PAGES_UPLOAD_TIMEOUT_MS)
                     .getJSONObject("result").getString("id");
         }
+        checkpoint.save();
         for (int attempt = 0; attempt < 8; attempt++) {
             JSONObject status = cloudflare("检查 Pages 部署", path() + "/deployments/" + deploymentId,
                     "GET", token, null).getJSONObject("result").getJSONObject("latest_stage");
@@ -133,6 +161,7 @@ final class Deployment {
                 case "canceled":
                     deploymentId = null;
                     uploadMarker = null;
+                    checkpoint.save();
                     throw new IOException("Pages 部署失败。可在 Cloudflare 控制台查看部署详情后重试。");
                 default:
                     break;

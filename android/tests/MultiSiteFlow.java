@@ -109,12 +109,22 @@ public final class MultiSiteFlow extends Instrumentation {
     void testNetworkNotice() throws Exception {
         runOnMainSync(()->{try{call(app,"render",new Class[]{int.class},0);}catch(Exception e){throw new RuntimeException(e);}});
         require(!textContents(app.getWindow().getDecorView()).contains("开始前"),"Home no longer has the static notice");
-        tap("开始部署  →");waitForText("Cloudflare 和 DNSHE");
+        tap("快速部署  →");waitForText("Cloudflare 和 DNSHE");
         picture("android-network-notice.png");
         tapDialog("暂不部署");
         require((Integer)field(app,"screen")==0,"Cancel remains on home");
-        tap("开始部署  →");tapDialog("已准备好，继续");
+        tap("快速部署  →");tapDialog("已准备好，继续");
         require((Integer)field(app,"screen")==1,"Confirmation enters authorization");
+        require((Boolean)field(app,"quick"),"Quick path selected");
+        tap("2");
+        require((Integer)field(app,"screen")==4,"Quick path skips DNSHE");
+        require(find(app.getWindow().getDecorView(),"发布 Pages")!=null,"Quick publish button");
+        tap("发布 Pages");
+        require((Integer)field(app,"screen")==1,"Quick publish requires authorization");
+        tap("返回首页");
+        tap("自定义域名部署");tapDialog("已准备好，继续");
+        require(!(Boolean)field(app,"quick"),"Custom path selected");
+        tap("2");require((Integer)field(app,"screen")==2,"Domain guide retained");
     }
     void seedLegacy()throws Exception{
         Method key=store().getDeclaredMethod("key");key.setAccessible(true);
@@ -222,6 +232,11 @@ public final class MultiSiteFlow extends Instrumentation {
                 Constructor<?> constructor=deploymentClass.getDeclaredConstructor(String.class,byte[].class);
                 constructor.setAccessible(true);
                 Object deployment=constructor.newInstance("0123456789abcdef0123456789abcdef",new byte[0]);
+                org.json.JSONObject snapshot=(org.json.JSONObject)call(deployment,"snapshot",new Class[]{});
+                Object restored=constructor.newInstance("0123456789abcdef0123456789abcdef",new byte[0]);
+                call(restored,"restore",new Class[]{org.json.JSONObject.class},snapshot);
+                require(field(restored,"project").equals(field(deployment,"project")),"Original project restored");
+                require(field(restored,"kvId")==null,"Uncreated KV remains unset");
                 for(Object[] entry:new Object[][]{{"deployment",deployment},{"verifiedToken","fixture-token"},{"boundDomain","auto.test"},
                         {"deployedPassword","correct-password"},{"pagesReady",true},{"resumed",true}}) {
                     Field f=type.getDeclaredField((String)entry[0]); f.setAccessible(true); f.set(app,entry[1]);

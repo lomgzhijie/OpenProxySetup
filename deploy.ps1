@@ -1,11 +1,16 @@
 ﻿param([string]$ProjectName, [string]$Domain, [securestring]$AdminPassword, [securestring]$DnsheKey, [securestring]$DnsheSecret,
-      [hashtable]$Deployment, [switch]$PagesOnly, [switch]$CheckDomainOnly)
+      [hashtable]$Deployment, [switch]$PagesOnly, [switch]$CheckDomainOnly, [securestring]$ResumePassword)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $root 'proxy.ps1')
 $nodeExe = Join-Path $root 'runtime\node.exe'
 $wranglerJs = Join-Path $root 'runtime\node_modules\wrangler\bin\wrangler.js'
+
+if ($ResumePassword) { . (Join-Path $root 'site-store.ps1') }
+function Write-Checkpoint {
+    if ($ResumePassword) { Save-DeploymentCheckpoint $Deployment $ResumePassword }
+}
 
 function Run([string]$Exe, [string[]]$Arguments) {
     $previousPreference = $ErrorActionPreference
@@ -102,6 +107,7 @@ function Get-KvId([string]$AccountUrl, [hashtable]$Headers) {
     }
     if (-not $namespace) {
         $Deployment.KvAttempted = $true
+        Write-Checkpoint
         $body = @{title=$name} | ConvertTo-Json -Compress
         $namespace = (Invoke-CloudflareRequest $uri $Headers 'Post' $body -Operation '创建 KV').result
     }
@@ -124,6 +130,7 @@ function Initialize-PagesProject([string]$AccountUrl, [hashtable]$Headers) {
     }
 
     $Deployment.ProjectAttempted = $true
+    Write-Checkpoint
     $body = @{name=$ProjectName; production_branch='main'} | ConvertTo-Json -Compress
     [void](Invoke-CloudflareRequest $projectsUrl $Headers 'Post' $body -Operation '创建 Pages 项目')
     $Deployment.ProjectCreated = $true
@@ -164,6 +171,7 @@ function Attach-Domain([string]$Name, [string]$Project, [hashtable]$Headers, [st
     & (Join-Path $root 'dnshe.ps1') -Domain $Name -Target "$Project.pages.dev" -ApiKey $DnsheKeyPlain -ApiSecret $DnsheSecretPlain
     if (-not $?) { throw 'DNSHE CNAME 创建失败。' }
     $Deployment.DomainConfigured = $true
+    Write-Checkpoint
     try { [void](Invoke-CloudflareRequest "$uri/$Name" $Headers 'Patch') }
     catch { Write-Warning 'Cloudflare 域名验证重试请求未完成，稍后将继续检查状态。' }
     for ($i=0; $i -lt 6; $i++) {
@@ -197,6 +205,11 @@ try {
     $headers = Resolve-CloudflareAccount
     $env:CLOUDFLARE_ACCOUNT_ID = $Deployment.AccountId
     $accountUrl = "https://api.cloudflare.com/client/v4/accounts/$($Deployment.AccountId)"
+    if ($ResumePassword -and ($Deployment.PagesReady -or $Deployment.ProjectCreated)) {
+        $existing = Invoke-CloudflareRequest "$accountUrl/pages/projects/$ProjectName" $headers
+        if ($existing.result.subdomain -ne "$ProjectName.pages.dev") { throw '项目地址不匹配，请重新选择原账户。' }
+    }
+    Write-Checkpoint
     if ($CheckDomainOnly) {
         if (-not $Deployment.PagesReady -or -not $Deployment.DomainStarted -or -not $Domain) { throw '域名尚未提交绑定。' }
         Set-DeploymentStep 4
@@ -218,6 +231,7 @@ try {
         if (-not $Deployment.KvId) {
             Set-DeploymentStep 2
             $Deployment.KvId = Get-KvId $accountUrl $headers
+            Write-Checkpoint
         }
         Set-DeploymentStep 3
         $dir = Join-Path $env:TEMP ("zijianjichang-" + [guid]::NewGuid().ToString('N'))
@@ -230,11 +244,13 @@ try {
             Push-Location $dir
             try {
                 Initialize-PagesProject $accountUrl $headers
+                Write-Checkpoint
                 $plain = [System.Net.NetworkCredential]::new('', $AdminPassword).Password
                 try { Set-AdminSecret -Value $plain }
                 finally { $plain = $null }
                 [void](Run $nodeExe @($wranglerJs,'pages','deploy','.','--project-name',$ProjectName,'--branch','main'))
                 $Deployment.PagesReady = $true
+                Write-Checkpoint
             } finally { Pop-Location }
         } finally {
             Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
@@ -244,6 +260,7 @@ try {
     Write-Host "Pages 地址：https://$ProjectName.pages.dev/admin"
     if ($Domain) {
         $Deployment.DomainStarted = $true
+        Write-Checkpoint
         Set-DeploymentStep 4
         $keyPlain = [System.Net.NetworkCredential]::new('', $DnsheKey).Password
         $secretPlain = [System.Net.NetworkCredential]::new('', $DnsheSecret).Password

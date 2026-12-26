@@ -1,7 +1,7 @@
 ﻿# Windows PowerShell 5.1 desktop wizard. Keep this file UTF-8 with BOM.
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$script:appVersion = '1.4.5'
+$script:appVersion = '1.5.0'
 $deployScript = Join-Path $PSScriptRoot 'deploy.ps1'
 $bundledNode = Join-Path $PSScriptRoot 'runtime\node.exe'
 $bundledWrangler = Join-Path $PSScriptRoot 'runtime\node_modules\wrangler\bin\wrangler.js'
@@ -666,7 +666,10 @@ function Add-WizardPage($page, [string]$caption, [int]$width) {
     Set-ButtonStyle $button
     $button.FlatAppearance.BorderSize = 0
     $button.Tag = $page
-    $button.add_Click({ Show-WizardPage $this.Tag })
+    $button.add_Click({
+        if ($script:currentPage -eq $homePage -and $this.Tag -eq $authPage){ Start-DeploymentWizard;return }
+        Show-WizardPage $this.Tag
+    })
     $navigation.Controls.Add($button)
     $navigationButtons[$page] = $button
     $script:pages.Add($page)
@@ -708,6 +711,7 @@ function Update-PageActions {
     $previous.Enabled = $reading -or ($index -gt 0 -and $index -le $script:guidesEnd)
     $previous.Left = if ($reading) { $next.Left } else { $next.Left - $form.DisplayPixels(150) }
     $next.Visible = -not $reading
+    $next.Text = if ($script:currentPage -eq $homePage) { '快速部署' } else { '下一步' }
     $next.Enabled = $index -lt ($script:guidesEnd) -and ($script:currentPage -ne $authPage -or $script:cloudflareVerified)
     $previous.Visible = $reading -or $script:appSection -eq 'deploy'
     $next.Visible = -not $reading -and $script:appSection -eq 'deploy'
@@ -724,6 +728,11 @@ function Show-WizardPage($page) {
         }
     }
     $script:currentPage = $page
+    if ($homePage -and $deployPage) {
+        foreach ($idx in 2,3) { $navigationButtons[$script:pages[$idx]].Visible = !$script:quickMode -and $page -ne $homePage }
+        $navigationButtons[$deployPage].Visible = $page -ne $homePage
+        $navigationButtons[$authPage].Visible = $page -ne $homePage
+    }
     if ($page -ne $readmePage) {
         if ($page -eq $managePage -or $page -eq $siteEditPage -or $page -eq $browserPage) { $script:appSection = 'manage' }
         else { $script:appSection = 'deploy'; $script:deploymentPage = $page }
@@ -752,43 +761,145 @@ $homeBody.Bounds = New-Object Drawing.Rectangle(0,0,854,345)
 $homeBody.Anchor = 'Top,Left,Right'
 $homePage.Controls.Add($homeBody)
 $homePage.Tag = @{ Panel=$homeBody; Height=345; Top=0 }
-$title = Add-Heading $homeBody ("部署自己的" + [Environment]::NewLine + "Cloudflare Pages 站点") 37 60 434 114 25
-$summary = Add-Text $homeBody '从浏览器授权、域名配置到打开站点后台，在一个 Windows 图形向导里完成。' 39 185 370 58
+$title = Add-Heading $homeBody ("部署 edgetunnel" + [Environment]::NewLine + "到 Cloudflare Pages") 37 29 428 108 23
+$summary = Add-Text $homeBody '推荐快速部署 · 只需授权并设置密码。需要自己的域名时，可在站点管理里继续绑定。' 39 143 403 65
 $summary.ForeColor = $theme.Muted
-function Start-DeploymentWizard {
+function Start-EndpointCheck($Label,[string[]]$Urls,[string[]]$Names) {
+    $Label.Text = '正在检测 HTTPS 连接…'
+    $Label.Tag = [guid]::NewGuid().ToString()
+    $job = [PowerShell]::Create()
+    [void]$job.AddScript({
+        param($urls,$names)
+        for ($i=0; $i -lt $urls.Count; $i++) {
+            $response = $null
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            try {
+                $req = [Net.HttpWebRequest]::Create([uri]$urls[$i])
+                $req.Method='HEAD'; $req.Timeout=5000; $req.AllowAutoRedirect=$false
+                try { $response = $req.GetResponse() }
+                catch [Net.WebException] { if (!$_.Exception.Response) { throw }; $response=$_.Exception.Response }
+                $code = [int]$response.StatusCode
+                $note = if ($code -ge 400) { ' · 请检查访问限制' } else { '' }
+                "$($names[$i]) · 证书有效 · HTTP $code · $($watch.ElapsedMilliseconds) ms$note"
+            } catch {
+                $reason = switch -Regex ($_.Exception.ToString()) {
+                    'TrustFailure|SecureChannel|SSL|TLS|证书' { '请检查证书和系统时间';break }
+                    'NameResolution|解析' { '请检查 DNS';break }
+                    default { '请检查网络或代理' }
+                }
+                "$($names[$i]) · 连接失败，$reason"
+            } finally { if($response){$response.Close()} }
+        }
+    }.ToString()).AddArgument($Urls).AddArgument($Names)
+    $timer = New-Object Windows.Forms.Timer
+    $timer.Interval = 250
+    $timer.Tag = @{Label=$Label;Id=$Label.Tag;Job=$job;Handle=$job.BeginInvoke()}
+    $timer.add_Tick({
+        $check=$this.Tag
+        if(!$check.Handle.IsCompleted){return}
+        $this.Stop()
+        try {
+            $lines=$check.Job.EndInvoke($check.Handle)
+            if (!$check.Label.IsDisposed -and $check.Label.Tag -eq $check.Id) {
+                $check.Label.Text=$lines -join [Environment]::NewLine
+            }
+        } finally { $check.Job.Dispose();$this.Dispose() }
+    })
+    $timer.Start()
+}
+
+function Set-QuickMode([bool]$Fast) {
+    $script:quickMode=$Fast
+    foreach ($item in $domainControls) { $item.Visible = !$Fast }
+    foreach ($index in 2,3) { $navigationButtons[$script:pages[$index]].Visible = !$Fast }
+    $navigationButtons[$deployPage].Text = if ($Fast) { '2  发布站点' } else { '4  填写并部署' }
+    $quickNote.Visible = $Fast
+    $deployButton.Text = if ($Fast) { '发布 Pages' } else { '开始自动部署' }
+}
+
+function Start-DeploymentWizard([bool]$Fast=$true,$Record=$null) {
+    if ($script:deploymentHandle) { Show-WizardPage $progressPage;return }
+    if ((!$Record -or !$Record.AccountId) -and (Test-Path -LiteralPath (Get-CheckpointPath))) {
+        if ([Windows.Forms.MessageBox]::Show($form,'新部署会替换上次未完成的恢复记录。要创建新站点吗？','继续或新建','OKCancel','Question') -ne 'OK') { return }
+    }
     $networkNotice = New-Object Windows.Forms.Form
     $networkNotice.Text = '开始部署前'
-    $networkNotice.ClientSize = New-Object Drawing.Size(530,235)
+    $networkNotice.ClientSize = New-Object Drawing.Size(530,310)
     $networkNotice.StartPosition = 'CenterParent'; $networkNotice.FormBorderStyle = 'FixedDialog'
     $networkNotice.MaximizeBox = $false; $networkNotice.MinimizeBox = $false
     $networkNotice.ShowInTaskbar = $false
     $networkNotice.BackColor = $theme.Surface; $networkNotice.ForeColor = $theme.Ink
     $networkNotice.Font = $form.Font
-    $networkText = Add-Text $networkNotice ("请先开启 VPN 或代理，并确认 Cloudflare 和 DNSHE 均可正常访问。" + [Environment]::NewLine + [Environment]::NewLine + "使用 VPN 或代理服务时，请遵守所在地适用的法律法规。") 24 24 482 130
+    $networkText = Add-Text $networkNotice ("请先开启 VPN 或代理，确认 Cloudflare 和 DNSHE 可访问。快速部署只需 Cloudflare。" + [Environment]::NewLine + [Environment]::NewLine + "使用 VPN 或代理服务时，请遵守所在地适用的法律法规。") 24 24 482 130
     $networkText.ForeColor = $theme.Ink
+    if($Record){$networkText.Text += [Environment]::NewLine + "目标项目：$($Record.ProjectName)"}
+    $probe = Add-Text $networkNotice '' 24 156 488 85
+    $probe.ForeColor=$theme.Blue
+    $networkNotice.add_Shown({
+        Start-EndpointCheck $probe @('https://api.cloudflare.com/','https://api005.dnshe.com/') @('Cloudflare','DNSHE')
+    })
     $continue = New-Object Windows.Forms.Button
-    $continue.Text = '已准备好，继续'; $continue.Bounds = New-Object Drawing.Rectangle(320,177,184,38)
+    $continue.Text = '已准备好，继续'; $continue.Bounds = New-Object Drawing.Rectangle(320,251,184,38)
     $continue.DialogResult = 'OK'; Set-ButtonStyle $continue $true
     $networkNotice.Controls.Add($continue); $networkNotice.AcceptButton = $continue
     $cancel = New-Object Windows.Forms.Button
-    $cancel.Text = '暂不部署'; $cancel.Bounds = New-Object Drawing.Rectangle(174,177,132,38)
+    $cancel.Text = '暂不部署'; $cancel.Bounds = New-Object Drawing.Rectangle(174,251,132,38)
     $cancel.DialogResult = 'Cancel'; Set-ButtonStyle $cancel
     $networkNotice.Controls.Add($cancel); $networkNotice.CancelButton = $cancel
-    try { if ($networkNotice.ShowDialog($form) -eq 'OK') { Show-WizardPage $authPage } }
+    try { if ($networkNotice.ShowDialog($form) -eq 'OK') {
+        $script:domainCheckUntil=[datetime]::MinValue
+        $script:deployment=$null
+        $script:cloudflareVerified=$false
+        $script:selectedCloudflareAccount=''
+        $starLink.Visible=$false
+        $script:deploymentSiteUrl=$script:deploymentAdminPassword=''
+        foreach($field in @($domain,$apiKey,$apiSecret,$password)){ $field.Clear();$field.ReadOnly=$false }
+        foreach($link in @($result,$customResult)){ $link.Tag=$null;$link.Visible=$false }
+        $navigationButtons[$progressPage].Visible=$false
+        $authStatus.Text=$deployHint.Text=''
+        Set-QuickMode $Fast
+        if($Record){
+            $newState=[hashtable]::Synchronized(@{Step=0;LastStep=0;FailedStep=0;StepStarted=[datetime]::UtcNow;Times=@(0.0,0.0,0.0,0.0,0.0);DomainActive=$false})
+            foreach($k in 'AccountId','ProjectName','Domain','KvId','KvAttempted','ProjectAttempted','ProjectCreated','PagesReady','DomainStarted','DomainConfigured'){
+                $newState[$k]=$Record.$k
+            }
+            $script:deployment=$newState
+            $domain.Text=$newState.Domain
+            $domain.ReadOnly=[bool]$newState.DomainStarted
+            $authStatus.Text="请授权原项目 $($newState.ProjectName) 所属账户。"
+            $deployHint.Text="继续项目 $($newState.ProjectName) · 不会新建站点"
+            if($newState.PagesReady){
+                $script:deploymentAdminPassword=$Record.password
+                $password.ReadOnly=$true
+                $script:deploymentSiteUrl="https://$($newState.ProjectName).pages.dev/admin"
+                $deployButton.Text=if($newState.DomainConfigured){'重新验证'}else{'绑定域名'}
+            }else{ $password.Text=$Record.password;$deployButton.Text='继续部署' }
+        }
+        Show-WizardPage $authPage
+    } }
     finally { $networkNotice.Dispose() }
 }
-Add-Action $homeBody '开始部署  →' 39 263 156 { Start-DeploymentWizard } $true
-Add-Action $homeBody '管理已有站点' 209 263 152 { Show-WizardPage $managePage }
+Add-Action $homeBody '快速部署  →' 39 214 174 { Start-DeploymentWizard } $true
+Add-Action $homeBody '自定义域名部署' 225 214 184 { Start-DeploymentWizard $false }
+Add-Action $homeBody '管理已有站点' 39 265 174 { Update-SiteList; Show-WizardPage $managePage }
+Add-Action $homeBody '继续上次部署' 225 265 184 {
+    try {
+        $record=Read-SavedSite (Get-CheckpointPath)
+        if($record){ Start-DeploymentWizard (!$record.Domain -and !$record.PagesReady) $record }
+        else { [void][Windows.Forms.MessageBox]::Show('暂无未完成的部署。已发布的站点可在管理中追加域名。') }
+    }catch{[void][Windows.Forms.MessageBox]::Show('无法读取本机恢复记录。')}
+}
+[void](Add-Link $homeBody '观看视频教程 ↗' 'https://www.bilibili.com/video/BV15PywzsEAk/' 39 310 310)
 
 $workflow = Add-Card $homeBody 469 39 346 292 $theme.PaleBlue 22
 $workflow.Anchor = 'Top,Right'
 $workflowCard = Add-Card $workflow 18 18 310 256 $theme.Surface
 $workflowCard.Anchor = 'Top,Left,Right'
-[void](Add-Heading $workflowCard '部署流程' 19 15 270 34 13)
+[void](Add-Heading $workflowCard '快速上手' 19 15 270 34 13)
 $flow = @(
     @{Title='授权 Cloudflare'; Detail='在浏览器中登录并确认授权'},
-    @{Title='准备域名'; Detail='DNSHE 域名和 API 授权'},
-    @{Title='部署站点'; Detail='创建 Pages 和 KV，绑定域名'}
+    @{Title='设置后台密码'; Detail='自动创建 KV 和 Pages'},
+    @{Title='打开站点后台'; Detail='可选 · 追加 DNSHE 域名'}
 )
 for ($i = 0; $i -lt $flow.Count; $i++) {
     $y = 54 + ($i * 64)
@@ -835,9 +946,9 @@ $authPage = Add-GuidePage '1 登录 Cloudflare' @'
 你不需要自己创建 KV、Pages 或 DNS 记录。若浏览器授权失败，但部署 API 可访问，可按 README 中的备用方式使用 Cloudflare API Token。设置后从同一个 PowerShell 窗口启动应用，直接点击“我已完成授权，继续”。
 点击本页“开始 Cloudflare 授权”。授权工具会打开浏览器。
 在浏览器里完成登录和授权，再回到本页点击“我已完成授权，继续”。
-应用验证授权后会进入第 2 步，引导你注册或选择 DNSHE 域名。
+快速部署只需设置后台密码。自定义部署请按提示准备 DNSHE 域名。
 
-应用将创建 KV 与 Pages，绑定域名，并用 DNSHE API 添加 CNAME 记录。
+应用自动创建 KV 和 Pages。仅绑定域名时才会添加 DNSHE 记录。
 DNS 和证书传播可能需要时间。应用会先显示 pages.dev 后台地址。
 '@ '打开 Cloudflare 注册或登录页 ↗' 'https://dash.cloudflare.com/sign-up' '1  Cloudflare 授权' 143 $true
 
@@ -926,7 +1037,8 @@ $verifiedButton.add_Click({
         $script:selectedCloudflareAccount = $selected.id
         $authStatus.Text = '已授权：' + $selected.name
         $script:cloudflareVerified = $true
-        Show-WizardPage $domainGuidePage
+        if($script:deployment -and !$script:deployment.DomainActive){ $script:deployment.AccountId=$selected.id }
+        Show-WizardPage $(if($script:quickMode -or $script:deployment){$deployPage}else{$domainGuidePage})
     } catch { [Windows.Forms.MessageBox]::Show($_.Exception.Message) }
     finally { $ErrorActionPreference = $oldPreference; $json = $null; $auth = $null }
 })
@@ -1137,6 +1249,10 @@ $deployButton.Size = New-Object Drawing.Size(260,42)
 Set-ButtonStyle $deployButton $true
 $deployCard.Controls.Add($deployButton)
 Add-Action $deployCard '暂时只发布 Pages' 470 324 240 { Start-Deployment -PagesOnly }
+$domainControls=@($deployCard.Controls | Where-Object { ($_.Top -ge 70 -and $_.Top -lt 235) -or $_.Text -eq '暂时只发布 Pages' })
+$quickNote=Add-Text $deployCard '自动生成 pages.dev 站点，无需 DNSHE。请保存至少 12 位的后台密码。' 30 110 715 90
+$quickNote.ForeColor=$theme.Blue
+$quickNote.Visible=$false
 $deployHint = Add-Text $deployCard '' 30 380 750 55
 $deployHint.Anchor = 'Top,Left,Right'
 
@@ -1146,7 +1262,20 @@ $manageCard = Add-Card $managePage 29 17 796 478 $theme.Surface
 $manageCard.Anchor = 'Top,Left,Right'
 $managePage.Tag = @{ Panel=$manageCard; Height=478; Top=17; Expandable=$true }
 [void](Add-Heading $manageCard '站点管理' 26 20 720 42)
-[void](Add-Text $manageCard '双击域名验证密码并进入后台，可添加和管理多个站点。' 30 70 730 36)
+$health = Add-Text $manageCard '双击进入后台 · 选择 pages.dev 站点即可追加自定义域名。' 30 70 735 37
+Add-Action $manageCard '检测状态' 228 114 130 {
+    if($siteList.SelectedItem){
+        $entry=$siteList.SelectedItem
+        Start-EndpointCheck $health @($entry.url) @($entry.Domain)
+    }else{$health.Text='请先选择站点。'}
+}
+Add-Action $manageCard '追加域名' 368 114 130 {
+    $entry=$siteList.SelectedItem
+    if(!$entry -or ([uri]$entry.url).Host -notmatch '^([a-z0-9][a-z0-9-]{1,60}[a-z0-9])\.pages\.dev$'){
+        $health.Text='请先选择项目的原始 pages.dev 站点。'; return
+    }
+    Start-DeploymentWizard $false @{ProjectName=$Matches[1];PagesReady=$true;ProjectCreated=$true;password=$entry.password;Domain=''}
+}
 Add-Action $manageCard '＋ 添加站点' 30 114 190 { Edit-ManagedSite $null } $true
 $siteList = New-Object Windows.Forms.ListBox
 $siteList.Bounds = New-Object Drawing.Rectangle(30,171,735,214)
@@ -1172,7 +1301,7 @@ $siteList.add_DrawItem({
 $siteList.add_DoubleClick({ Open-SelectedSite })
 $manageCard.Controls.Add($siteList)
 $siteEmpty = Add-Text $manageCard '还没有保存的站点，添加一个即可开始管理。' 40 184 705 42
-$manageStatus = Add-Text $manageCard '' 245 119 505 38
+$manageStatus = Add-Text $manageCard '' 509 119 252 44
 $manageStatus.Anchor = 'Top,Left,Right'
 Add-Action $manageCard '打开站点' 30 411 142 { Open-SelectedSite } $true
 Add-Action $manageCard '编辑' 187 411 90 { if ($siteList.SelectedItem) { Edit-ManagedSite $siteList.SelectedItem } }
@@ -1191,6 +1320,7 @@ Add-Action $manageCard '清除全部记录' 590 411 160 {
     if ([Windows.Forms.MessageBox]::Show($form,'清除全部保存的站点、密码和登录会话？','Open Proxy Setup','OKCancel','Question') -ne 'OK') { return }
     try {
         Remove-SavedSite
+        Remove-SavedSite (Get-CheckpointPath)
         Update-SiteList
         Open-ManageBrowser
         $script:siteBrowser.Forget()
@@ -1279,6 +1409,8 @@ function Remove-SelectedSite {
     if (-not $entry) { return }
     if ([Windows.Forms.MessageBox]::Show($form,('移除 ' + $entry.Domain + ' 及其本机登录会话？'),'Open Proxy Setup','OKCancel','Question') -ne 'OK') { return }
     try {
+        $saved=Read-SavedSite (Get-CheckpointPath)
+        if($saved -and $saved.url -eq $entry.url){ Remove-SavedSite (Get-CheckpointPath) }
         Remove-SiteEntry $entry.url
         Update-SiteList
         Open-ManageBrowser
@@ -1523,6 +1655,7 @@ $previous.Anchor = 'Top,Right'
 $previous.add_Click({
     if ($script:currentPage -eq $readmePage) { Show-WizardPage $script:readmeReturnPage }
     elseif ($script:currentPage -eq $browserPage) { Show-WizardPage $managePage }
+    elseif($script:quickMode -and $script:currentPage -eq $deployPage){ Show-WizardPage $authPage }
     else { Show-WizardPage $script:pages[($script:pages.IndexOf($script:currentPage) - 1)] }
 })
 $footer.Controls.Add($previous)
@@ -1534,6 +1667,7 @@ Set-ButtonStyle $next $true
 $next.Anchor = 'Top,Right'
 $next.add_Click({
     if ($script:currentPage -eq $homePage) { Start-DeploymentWizard }
+    elseif(($script:quickMode -or $script:deployment) -and $script:currentPage -eq $authPage){ Show-WizardPage $deployPage }
     else { Show-WizardPage $script:pages[($script:pages.IndexOf($script:currentPage) + 1)] }
 })
 $footer.Controls.Add($next)
@@ -1618,11 +1752,15 @@ function Complete-Deployment([string]$detail, [bool]$failed) {
     $script:deploymentHandle = $null
     if ($script:deploymentPowerShell) { $script:deploymentPowerShell.Dispose(); $script:deploymentPowerShell = $null }
     if ($script:deploymentRunspace) { $script:deploymentRunspace.Dispose(); $script:deploymentRunspace = $null }
-    foreach ($credential in @($script:runPassword,$script:runKey,$script:runSecret)) {
+    foreach ($credential in @($script:resumePassword,$script:runPassword,$script:runKey,$script:runSecret)) {
         if ($credential) { $credential.Dispose() }
     }
     $script:runPassword = $script:runKey = $script:runSecret = $null
 
+    if ($state.PagesReady -and $script:quickMode) { Set-QuickMode $false }
+    if (!$failed -and ($state.DomainActive -or ($state.PagesReady -and !$state.Domain -and $script:deploymentSiteUrl))) {
+        try { Remove-SavedSite (Get-CheckpointPath) } catch { $manageStatus.Text='请清除旧的恢复记录。' }
+    }
     $state.FailedStep = if ($failed) { [Math]::Max(1, $state.LastStep) } else { 0 }
     $elapsed = [DateTime]::UtcNow - $script:deploymentStarted
     if ($state.DomainActive) {
@@ -1637,8 +1775,15 @@ function Complete-Deployment([string]$detail, [bool]$failed) {
             '如授权已过期，请回到第 1 步重新授权。遇到 403 时请核对 Cloudflare 账号与权限。',
             '请检查 Cloudflare 的 KV 权限或配额，然后点「继续部署」。',
             '请检查 Cloudflare Pages 权限与网络，然后点「继续部署」。',
-            '请根据下方信息修正 Cloudflare 或 DNSHE 配置，再点「重试域名绑定」。'
+            '请根据下方信息修正 Cloudflare 或 DNSHE 配置，再点「绑定域名」。'
         )
+        $advice[$state.FailedStep] = switch -Regex ($detail) {
+            '429|rate limit' { '请求过于频繁，请稍后继续本次部署。';break }
+            '401|403|未授权' { '请核对原账户和对应服务的写入权限。';break }
+            '冲突|conflict' { '请核对同名 CNAME、A 和 AAAA 记录。';break }
+            'timeout|超时|连接|网络' { '请检查网络和代理后继续原部署。';break }
+            default { $advice[$state.FailedStep] }
+        }
         $progressDetail.Text = $advice[$state.FailedStep] + [Environment]::NewLine + $detail
     } elseif (-not $state.Domain) {
         $progress.Text = 'Pages 已发布，可以打开后台。'
@@ -1654,7 +1799,7 @@ function Complete-Deployment([string]$detail, [bool]$failed) {
     $progress.Text += ' 本次用时 {0:hh\:mm\:ss}。' -f $elapsed
     $deployHint.Text = $progress.Text
     $manageStatus.Text = $progress.Text
-    $domain.ReadOnly = $state.DomainStarted -and -not $state.DomainActive
+    $domain.ReadOnly = [bool]$state.DomainStarted -and -not $state.DomainActive
     $apiKey.ReadOnly = $apiSecret.ReadOnly = $false
     $password.ReadOnly = $state.PagesReady -and -not $state.DomainActive
     $deployButton.Enabled = $true
@@ -1703,6 +1848,7 @@ $script:deploymentTimer.add_Tick({
 function Start-Deployment([switch]$PagesOnly, [switch]$CheckDomainOnly) {
     if ($script:deploymentHandle) { return }
     $state = $script:deployment
+    if (!$script:cloudflareVerified) { Show-WizardPage $authPage; $authStatus.Text='请先验证 Cloudflare 授权。';return }
     $resume = $state -and -not $state.DomainActive
     if ($resume -and -not $state.Domain -and -not $domain.Text.Trim()) { $PagesOnly = $true }
     if ($resume -and $state.PagesReady -and $state.DomainConfigured) { $CheckDomainOnly = $true }
@@ -1754,6 +1900,7 @@ function Start-Deployment([switch]$PagesOnly, [switch]$CheckDomainOnly) {
     Show-DeploymentProgress
     try {
         $script:runPassword = if (-not $state.PagesReady) { ConvertTo-SecureString $password.Text -AsPlainText -Force }
+        $script:resumePassword = if ($state.PagesReady) { ConvertTo-SecureString $script:deploymentAdminPassword -AsPlainText -Force } else { $script:runPassword.Copy() }
         $script:runKey = if ($d -and -not $CheckDomainOnly) { ConvertTo-SecureString $apiKey.Text.Trim() -AsPlainText -Force }
         $script:runSecret = if ($d -and -not $CheckDomainOnly) { ConvertTo-SecureString $apiSecret.Text -AsPlainText -Force }
         $script:deploymentRunspace = [runspacefactory]::CreateRunspace()
@@ -1763,7 +1910,7 @@ function Start-Deployment([switch]$PagesOnly, [switch]$CheckDomainOnly) {
         [void]$script:deploymentPowerShell.AddCommand($deployScript)
         [void]$script:deploymentPowerShell.AddParameters(@{
             ProjectName = $state.ProjectName; Domain = $state.Domain; Deployment = $state
-            AdminPassword = $script:runPassword; DnsheKey = $script:runKey; DnsheSecret = $script:runSecret
+            ResumePassword = $script:resumePassword; AdminPassword = $script:runPassword; DnsheKey = $script:runKey; DnsheSecret = $script:runSecret
             PagesOnly = [bool]$PagesOnly
             CheckDomainOnly = [bool]$CheckDomainOnly
         })
@@ -1774,8 +1921,11 @@ function Start-Deployment([switch]$PagesOnly, [switch]$CheckDomainOnly) {
     }
 }
 
-$deployButton.add_Click({ Start-Deployment })
-$retry.add_Click({ Start-Deployment })
+$deployButton.add_Click({ Start-Deployment -PagesOnly:$script:quickMode })
+$retry.add_Click({
+    if ($script:deployment.PagesReady -and !$script:deployment.DomainConfigured) { Show-WizardPage $deployPage }
+    else { Start-Deployment }
+})
 
 $script:updateHandle = $null
 $script:updateResult = $null

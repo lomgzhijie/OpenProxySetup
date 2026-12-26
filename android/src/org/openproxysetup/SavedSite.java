@@ -77,17 +77,23 @@ final class SavedSite {
     private static void write(Context context,List<Site> sites)throws Exception {
         JSONArray rows=new JSONArray();
         for(Site site:sites)rows.put(new JSONObject().put("url",site.url).put("password",site.password).put("note",site.note).put("fallbackUrl",site.fallbackUrl));
+        seal(context,"saved_site",new JSONObject().put("version",2).put("sites",rows));
+    }
+    static void seal(Context context,String store,JSONObject data)throws Exception {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding"); cipher.init(Cipher.ENCRYPT_MODE, key());
-        byte[] plain = new JSONObject().put("version",2).put("sites",rows).toString().getBytes(StandardCharsets.UTF_8);
+        byte[] plain = data.toString().getBytes(StandardCharsets.UTF_8);
         byte[] encrypted;
         try { encrypted = cipher.doFinal(plain); } finally { java.util.Arrays.fill(plain, (byte)0); }
-        boolean saved = context.getSharedPreferences("saved_site", Context.MODE_PRIVATE).edit()
+        boolean saved = context.getSharedPreferences(store, Context.MODE_PRIVATE).edit()
                 .putString("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
                 .putString("data", Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit();
         if (!saved) throw new java.io.IOException("Unable to save site");
     }
     static JSONObject read(Context context) throws Exception {
-        android.content.SharedPreferences prefs = context.getSharedPreferences("saved_site", Context.MODE_PRIVATE);
+        return unseal(context,"saved_site");
+    }
+    static JSONObject unseal(Context context,String store)throws Exception {
+        android.content.SharedPreferences prefs = context.getSharedPreferences(store, Context.MODE_PRIVATE);
         String data = prefs.getString("data", null);
         if (data == null) return null;
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -97,6 +103,7 @@ final class SavedSite {
         finally { java.util.Arrays.fill(plain, (byte)0); }
     }
     static void clear(Context context) throws Exception {
+        context.getSharedPreferences("resume",Context.MODE_PRIVATE).edit().clear().commit();
         if (!context.getSharedPreferences("saved_site", Context.MODE_PRIVATE).edit().clear().commit())
             throw new java.io.IOException("Unable to clear site");
     }

@@ -56,8 +56,17 @@ try {
     function Start-AppUpdateCheck { }
     Write-Host 'Wizard controls initialized without a desktop window'
     Show-WizardPage $homePage
+    if($env:OPS_HOME_PREVIEW){
+        $form.Show()
+        [Windows.Forms.Application]::DoEvents()
+        $bitmap=New-Object Drawing.Bitmap($form.ClientSize.Width,$form.ClientSize.Height)
+        try {
+            $form.DrawToBitmap($bitmap,(New-Object Drawing.Rectangle(0,0,$form.Width,$form.Height)))
+            $bitmap.Save($env:OPS_HOME_PREVIEW,[Drawing.Imaging.ImageFormat]::Png)
+        }finally{$bitmap.Dispose();$form.Hide()}
+    }
     $global:opsNetworkResult = [Windows.Forms.DialogResult]::Cancel
-    Invoke-TestClick ($homeBody.Controls | Where-Object Text -eq '开始部署  →')
+    Invoke-TestClick ($homeBody.Controls | Where-Object Text -eq '快速部署  →')
     if ($script:currentPage -ne $homePage -or $global:opsNetworkText -notmatch 'VPN' -or
             $global:opsNetworkText -notmatch 'Cloudflare' -or $global:opsNetworkText -notmatch 'DNSHE') {
         throw 'Network reminder cancellation or service guidance failed'
@@ -65,6 +74,17 @@ try {
     $global:opsNetworkResult = [Windows.Forms.DialogResult]::OK
     Invoke-TestClick $next
     if ($script:currentPage -ne $authPage) { throw 'Network reminder confirmation did not enter authorization' }
+    if (!$script:quickMode -or $deployButton.Text -ne '发布 Pages') { throw 'Quick mode missing' }
+    $script:cloudflareVerified=$true
+    Invoke-TestClick $next
+    if ($script:currentPage -ne $deployPage) { throw 'Quick mode must skip DNSHE' }
+    Start-DeploymentWizard $false @{ProjectName='demo-project';PagesReady=$true;Domain='';password='fixture-password'}
+    if ($script:quickMode -or !$script:deployment.PagesReady -or $deployButton.Text -ne '绑定域名') { throw 'Binding path' }
+    Save-DeploymentCheckpoint $script:deployment (ConvertTo-SecureString 'fixture-password' -AsPlainText -Force)
+    $saved=Read-SavedSite (Get-CheckpointPath)
+    if ($saved.ProjectName -ne 'demo-project' -or !$saved.PagesReady -or $saved.password -ne 'fixture-password') { throw 'Checkpoint failed' }
+    Remove-SavedSite (Get-CheckpointPath)
+    Start-DeploymentWizard $false
     Show-WizardPage $deployPage
     $script:deployment = $null
     $env:CLOUDFLARE_ACCOUNT_ID = $null

@@ -19,6 +19,7 @@
   </p>
   <p>
     <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/latest"><img src="https://img.shields.io/github/v/release/lomgzhijie/OpenProxySetup?style=flat-square&amp;color=4263eb" alt="Latest release" /></a>
+    <img src="https://img.shields.io/github/downloads/lomgzhijie/OpenProxySetup/total?style=flat-square" alt="Release downloads" />
     <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square" alt="Windows 10 / 11" />
     <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square" alt="Android 8.0+" />
   </p>
@@ -29,9 +30,9 @@
     <a href="vendor/edgetunnel/LICENSE"><img src="https://img.shields.io/badge/edgetunnel-GPL--2.0-blue?style=flat-square" alt="edgetunnel: GPL-2.0" /></a>
   </p>
   <p>
-    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-setup.exe"><strong>⬇ 下载 Windows</strong></a>
+    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-setup.exe"><strong>⬇ 下载 Windows</strong></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-android-v0.3.14.apk"><strong>⬇ 下载 Android</strong></a>
+    <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-android-v0.4.0.apk"><strong>⬇ 下载 Android</strong></a>
   </p>
 </div>
 
@@ -39,20 +40,22 @@
 
 ## 快速开始
 
+[视频教程（旧版四步流程）](https://www.bilibili.com/video/BV15PywzsEAk/)
+
 **完成后你会得到什么？** 你的 Cloudflare 账户下会有一个运行 [edgetunnel](https://github.com/cmliu/edgetunnel) 的 Pages 站点和一个保存配置的 KV 存储空间。登录站点后台即可查看节点和订阅链接。
 
-**开始前准备什么？** 一台 Windows 10/11 x64 电脑或 Android 8.0 及以上手机。先注册或登录 [Cloudflare](https://dash.cloudflare.com/sign-up)，开启 VPN／代理，确认 Cloudflare 和 [DNSHE](https://my.dnshe.com/) 都能打开。
+**开始前准备什么？** 一台 Windows 10/11 x64 电脑或 Android 8.0 及以上手机。先注册或登录 [Cloudflare](https://dash.cloudflare.com/sign-up)，开启 VPN／代理，确认能访问 Cloudflare。自定义域名部署还需要访问 [DNSHE](https://my.dnshe.com/)。
 
 ### 第一次先用 Pages 地址跑通
 
-1. **安装并启动。** 从[官网下载](https://openproxysetup.ccwu.cc/#downloads) Windows 安装程序或 Android APK。安装后打开应用，点「开始部署」，确认网络提醒。
+1. **安装并启动。** 从[官网下载](https://openproxysetup.ccwu.cc/#downloads) Windows 安装程序或 Android APK。安装后打开应用，点「快速部署」，确认网络提醒。
 2. **授权自己的账户。** Windows 点「开始 Cloudflare 授权」，Android 点「在浏览器授权 Cloudflare」。在浏览器登录并允许访问，返回应用。Windows 再点「我已完成授权，继续」。如有多个账户，选要部署的那个。
-3. **跳过域名。** 第 2、3 步的域名和 DNSHE 凭据留空，依次点「下一步」。在第 4 步设置并保存至少 12 个字符的后台密码，点「暂时只发布 Pages」。向导会自动创建 KV 并发布站点。
+3. **设置密码。** 在第 2 步设置并保存至少 12 个字符的后台密码，点「发布 Pages」。向导会自动创建 KV 并发布站点。
 4. **检查部署结果。** 等进度页显示 Pages 已发布，打开应用给出的 `https://你的项目名.pages.dev/admin`，用刚设置的后台密码登录。能看到后台中的节点和订阅链接，就说明站点已发布、后台可以登录。复制订阅链接到兼容客户端，刷新订阅并测试连接。请勿公开密码、密钥或订阅链接。
 
 ### 想直接用自己的域名？
 
-把上面的第 3 步换成以下操作。已经发布 Pages 的用户可在原部署进度页继续绑定，沿用已有站点。
+首页改选「自定义域名部署」。如果已经发布 Pages，可直接在管理页追加域名。
 
 1. 在 DNSHE 的「我的域名」注册或选择域名，复制完整域名（例如 `myhome.ccwu.cc`）。展开「域名管理」→「API 管理」，创建并复制 API Key 和 API Secret。
 2. 回到向导填入完整域名和这两项凭据。首次部署设置后台密码后点「开始自动部署」，已有 Pages 时点「绑定域名」。
@@ -63,11 +66,10 @@
 <!-- github-only-start -->
 ## 界面预览
 
-<p align="center"><img src="assets/readme/demo.gif" width="800" alt="Open Proxy Setup 演示动图" /></p>
+<p align="center"><img src="assets/readme/home-150.png" width="800" alt="Windows v1.5.0" /></p>
 
 <details>
-<summary>展开静态界面截图（Windows / Android）</summary>
-<p align="center"><img src="assets/readme/windows-preview.png" width="960" alt="Windows 部署向导" /></p>
+<summary>展开静态界面截图（Android）</summary>
 <p align="center"><img src="assets/readme/android-preview.png" width="300" alt="Android 授权向导" /></p>
 </details>
 
@@ -76,7 +78,17 @@ Windows 与 Android 应用界面；请从上方入口下载正式安装包。
 
 本项目提供部署向导，不提供共享节点、账号或云服务。每位用户部署到自己的 Cloudflare 账号。
 
-本次更新：可生成强密码，自动整理域名，前台每 30 秒复查域名验证状态（最多 5 分钟），支持站点备注、复制后台网址和脱敏诊断。Windows 可仅发布 Pages、选择或切换 Cloudflare 账户；Android 手动 Token 入口默认折叠。编辑站点并验证保存后，自定义域名会替换原临时地址，再打开临时后台也会保留自定义域名。
+## 常见问题
+
+**关闭后还能继续吗？** 首页选择「继续上次部署」，重新授权原账户。仅保留最近一项未完成任务，新任务会替换旧记录。项目、KV 进度及后台密码在本机加密保存，Cloudflare Token 与 DNSHE 密钥不写入恢复记录。需要绑定时请重新输入 DNSHE 凭据。清除全部记录会清除恢复信息。
+
+**已有站点怎么加域名？** 在「管理」选择原始项目的 pages.dev 站点，点「追加域名」或「追加自定义域名」。授权后填写完整域名和 DNSHE 凭据。验证期间仍可用原地址。仅有自定义地址时请先添加原始 Pages 站点。
+
+**检测结果怎么看？** 进入部署时自动检测 Cloudflare 和 DNSHE，快速部署只依赖 Cloudflare。管理中可检查站点的 HTTPS 证书、HTTP 状态和响应时间。检测使用 HEAD 请求，403 或 405 可能是访问限制或不支持该方法。检测成功不代表已具备部署权限或能登录后台。
+
+**遇到错误怎么办？** 根据提示核对账号、权限、配额或 DNS 冲突。请勿公开密钥或订阅链接。安装包可对照发布页 SHA256SUMS.txt 校验。
+
+以下平台分步说明以「自定义域名部署」为例。
 
 启动时会自动检查新版本，发现更新后弹窗提示，可选「下载更新」「前往官网」或「稍后」。Android 首页和 Windows 窗口底部也有「检查更新」。下载后运行安装包更新，Android 可覆盖安装。首次使用此功能需先安装 Android v0.3.5 或 Windows v1.4.1。
 
@@ -99,7 +111,7 @@ Windows 与 Android 应用界面；请从上方入口下载正式安装包。
 
 ### 下载和安装
 
-支持 **Android 8.0 及以上**。下载 [Android v0.3.14 安装包](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-android-v0.3.14.apk) 后，在手机上打开 APK 安装。已安装旧版可直接覆盖安装。
+支持 **Android 8.0 及以上**。下载 [Android v0.4.0 安装包](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-android-v0.4.0.apk) 后，在手机上打开 APK 安装。已安装旧版可直接覆盖安装。
 
 ### 首次部署
 
@@ -107,12 +119,12 @@ Windows 与 Android 应用界面；请从上方入口下载正式安装包。
 2. **可选：使用 API Token。** 在自己的目标账户上创建拥有 `Pages Write` 和 `Workers KV Storage Write` 的令牌。把令牌和「账户详情」里的 32 位 Account ID 填入应用，再点「验证授权并继续」。顶部步骤可点击切换。
 3. **准备 DNSHE 域名。** 在第 2 步打开 DNSHE，注册新域名或从「我的域名」复制已注册的完整域名，例如 `myhome.ccwu.cc`。
 4. **创建 DNSHE 授权。** 在 DNSHE 手机网页展开上方「域名管理」，在「功能导航」里点带钥匙图标的「API 管理」，创建并复制 API Key 和 API Secret。
-5. **开始部署。** 在第 4 步填写完整域名、API Key 和 API Secret，再设置至少 12 个字符的后台管理员密码，点「开始自动部署」。暂时没有域名时，可选「暂时只发布 Pages」，以后再绑定。
+5. **自定义域名部署。** 在第 4 步填写完整域名、API Key 和 API Secret，再设置至少 12 个字符的后台管理员密码，点「开始自动部署」。暂时没有域名时，可选「暂时只发布 Pages」，以后再绑定。
 6. **打开站点后台。** Pages 发布后可先点「打开 Pages 后台」，用刚设置的密码登录。自定义域名验证建议预留约 5 分钟。等满 1 分钟还在等待时，可点「重新验证」查询状态。验证成功后即可打开自定义域名后台。 自定义域名验证成功后，Android 会用它替换同一次部署保存的 `pages.dev` 临时地址。
 
 ### 管理已有站点
 
-Windows 与 Android 均提供独立的「部署」和「管理」页面，可在右上角切换。管理列表只显示域名，支持保存多个站点，以及添加、编辑和移除。旧版保存的单个站点会自动迁移。
+Windows 与 Android 均提供独立的「部署」和「管理」页面，可在右上角切换。管理列表显示域名和备注，支持保存多个站点，以及添加、编辑和移除。旧版保存的单个站点会自动迁移。
 
 在「管理」页面点击「添加站点」，输入域名或 HTTPS 网址及后台密码，然后选择「验证并保存」或「验证并打开后台」。应用独立检查输入的密码，不复用浏览器已有的登录 Cookie；密码及受保护后台均验证成功后才保存或打开。验证失败不会覆盖原先保存的正确密码。打开已保存站点时会自动用所存密码验证，无需再次输入。
 
@@ -122,14 +134,14 @@ Windows 内置后台使用 Microsoft Edge WebView2 Runtime。Windows 11 通常�
 
 ## Windows 版下载与使用
 
-点击首页「开始部署」时会弹出网络提醒，请先开启可访问 Cloudflare 和 DNSHE 的 VPN／代理环境，并遵守所在地适用的法律法规。你也可直接进入「后台管理」。部署成功后会自动加入站点列表；已有站点可手动添加并验证。可在右上角切换到「管理」，从站点列表打开后台，或添加并验证其他站点。
+点击首页「快速部署」时会弹出网络提醒，请先开启可访问 Cloudflare 和 DNSHE 的 VPN／代理环境，并遵守所在地适用的法律法规。你也可直接进入「后台管理」。部署成功后会自动加入站点列表；已有站点可手动添加并验证。可在右上角切换到「管理」，从站点列表打开后台，或添加并验证其他站点。
 
-1. 下载 [Windows x64 安装程序](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-setup.exe)，双击运行并选择安装位置。安装程序会创建「自建机场」文件夹并打开部署向导。之后可从该目录双击 OpenProxySetup.exe。
+1. 下载 [Windows x64 安装程序](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-setup.exe)，双击运行并选择安装位置。安装程序会创建「自建机场」文件夹并打开部署向导。之后可从该目录双击 OpenProxySetup.exe。
 2. 先在应用第 1 步点击「开始 Cloudflare 授权」，在浏览器注册或登录 [Cloudflare](https://dash.cloudflare.com/sign-up) 并完成授权，再回到向导点击「我已完成授权，继续」。授权验证后，在第 2 步从 [DNSHE](https://my.dnshe.com/) 获取域名，在第 3 步通过「域名管理 → API 管理」创建 API Key 和 API Secret。Cloudflare 账号密码只在 Cloudflare 网站输入。
 3. 在应用中填写 DNSHE 域名、API Key / Secret，并设置至少 12 位的后台管理员密码，然后点击部署。应用负责创建 KV、Pages、密钥并部署，然后向 Pages 提交自定义域名绑定，通过 DNSHE API 为该域名添加指向 `pages.dev` 的 CNAME。已有的冲突 DNS 记录不会被覆盖。
 4. 部署成功后点击应用显示的后台网址，输入刚才设置的密码。在后台复制需要的节点或订阅链接，导入兼容客户端。实际可用格式由部署时的上游版本决定。自定义域名生效前，先使用应用显示的 `pages.dev` 地址。
 
-「部署进度」显示 Cloudflare 授权、KV 创建、Pages 发布和域名绑定的状态。Pages 发布后可先打开临时后台。域名绑定失败时，在同一个应用窗口修改 DNSHE 授权，并点击「重试域名绑定」，继续使用已创建的 Pages 和 KV。
+「部署进度」显示 Cloudflare 授权、KV 创建、Pages 发布和域名绑定的状态。Pages 发布后可先打开临时后台。域名绑定失败时，修改 DNSHE 授权，并点击「绑定域名」，继续使用已创建的 Pages 和 KV。
 
 点击部署后窗口会保持可操作，并显示已用时间。部署通常估计需要约 3–10 分钟，取决于网络和浏览器授权；自定义域名的 DNS 与证书生效可能另需数分钟至数小时。
 
@@ -176,7 +188,7 @@ try {
 
 完整解压 `OpenProxySetup-windows-x64-portable.zip` 后，双击 `OpenProxySetup.exe`。EXE 与 runtime、vendor 及脚本应放在同一个目录。运行依赖 Windows 自带的 .NET Framework 和 Windows PowerShell 5.1。启动失败时，可运行 `启动应用.cmd` 查看错误。
 
-也可下载 [v1.4.5 CMD 版](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-cmd-v1.4.5.zip)，完整解压后双击 `OpenProxySetup.cmd`。
+也可下载 [v1.5.0 CMD 版](https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-cmd-v1.5.0.zip)，完整解压后双击 `OpenProxySetup.cmd`。
 
 ## 项目维护者打包
 

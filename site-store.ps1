@@ -54,3 +54,12 @@ function Set-RememberSite([bool]$Enabled) {
     [IO.File]::WriteAllText($path, $(if ($Enabled) { 'yes' } else { 'no' }))
     if (-not $Enabled) { Remove-SavedSite }
 }
+
+function Get-CheckpointPath { (Get-SiteStorePath) + '.resume' }
+function Save-DeploymentCheckpoint($State,[securestring]$Admin) {
+    $row=@{url="https://$($State.ProjectName).pages.dev/admin";password=[Net.NetworkCredential]::new('', $Admin).Password}
+    foreach($k in 'ProjectName','AccountId','KvId','KvAttempted','ProjectAttempted','ProjectCreated','PagesReady','Domain','DomainStarted','DomainConfigured'){
+        $row[$k]=$State[$k]
+    }
+    Write-SavedSites @($row) (Get-CheckpointPath)
+}
