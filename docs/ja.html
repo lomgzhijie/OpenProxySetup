@@ -37,6 +37,7 @@
     <nav aria-label="このページの目次">
       <p>このページの目次</p>
       <ul><li><a href="#クイックスタート">クイックスタート</a></li>
+<li><a href="#よくある質問">よくある質問</a></li>
 <li><a href="#利用するプラットフォーム">利用するプラットフォーム</a></li>
 <li><a href="#android-版-apk">Android 版 APK</a></li>
 <li><a href="#windows-版のダウンロードと使い方">Windows 版のダウンロードと使い方</a></li>
@@ -49,18 +50,23 @@
   </aside>
   <article class="docs-article">
 <h2 id="クイックスタート">クイックスタート</h2>
+<p><a href="https://www.bilibili.com/video/BV15PywzsEAk/">動画（旧版の4ステップ）</a></p>
 <p><strong>完成すると</strong> Cloudflare Pages 上で <a href="https://github.com/cmliu/edgetunnel">edgetunnel</a> が動作し、設定は KV に保存されます。管理画面でノードとサブスクリプションリンクを確認できます。</p>
 <p><strong>事前準備</strong> Windows 10/11 x64 または Android 8.0 以上の端末と <a href="https://dash.cloudflare.com/sign-up">Cloudflare</a> アカウントを用意し、VPN またはプロキシ経由で Cloudflare と <a href="https://my.dnshe.com/">DNSHE</a> を開けることを確認します。</p>
 <ol>
-<li><a href="https://openproxysetup.ccwu.cc/#downloads">公式サイト</a>から Windows 版または Android APK をインストールし、「开始部署」を押してネットワークの案内を確認します。</li>
+<li><a href="https://openproxysetup.ccwu.cc/#downloads">公式サイト</a>から Windows 版または Android APK をインストールし、「快速部署」を押してネットワークの案内を確認します。</li>
 <li>ブラウザーで Cloudflare のアクセスを許可し、アプリに戻ります。Windows では「我已完成授权，继续」を押し、アカウント一覧が出たら対象を選びます。</li>
-<li>手順 2 と 3 ではドメインと DNSHE の欄を空にして「下一步」を押します。12 文字以上の管理者パスワードを設定して控え、「暂时只发布 Pages」を選びます。</li>
+<li>手順 2 で 12 文字以上の管理者パスワードを設定して控え、「发布 Pages」を押します。</li>
 <li>公開後、表示された <code>pages.dev</code> の <code>/admin</code> にそのパスワードでログインします。対応クライアントにリンクを取り込み、サブスクリプションを更新して接続を確認します。パスワード、鍵、リンクは公開しないでください。</li>
 </ol>
-<p><strong>独自ドメインを使う場合</strong> 上記の 3 で DNSHE の完全なドメイン名と「域名管理 → API 管理」で作成した API Key と API Secret を入力し、パスワードを設定して「开始自动部署」を押します。公開済みなら進行状況画面の「绑定域名」を使います。1 分後に「重新验证」で再確認できます。認証後、独自ドメインの <code>/admin</code> にログインします。</p>
+<p><strong>独自ドメインを使う場合</strong> ホームの「自定义域名部署」を選び、 DNSHE の完全なドメイン名と「域名管理 → API 管理」で作成した API Key と API Secret を入力し、パスワードを設定して「开始自动部署」を押します。公開済みなら進行状況画面の「绑定域名」を使います。1 分後に「重新验证」で再確認できます。認証後、独自ドメインの <code>/admin</code> にログインします。</p>
 <p>本プロジェクトが提供するのはデプロイウィザードです。各ユーザーは自分の Cloudflare アカウントにデプロイします。共有ノード、アカウント、クラウドサービスの提供は対象外です。</p>
 <p>本プロジェクトが提供するのはデプロイウィザードです。各ユーザーは自分の Cloudflare アカウントにデプロイします。共有ノード、アカウント、クラウドサービスの提供は対象外です。</p>
-<p>今回の更新：強力なパスワードの生成、ドメイン入力の整形、前面の進行状況画面での30秒ごとのドメイン確認（最大5分）、サイトのメモ、管理画面URLのコピー、機密情報を除いた診断情報に対応しました。Windows は Pages のみの公開と Cloudflare アカウントの選択・切り替えに対応し、Android の手動トークン入力は初期状態で折りたたまれます。保存済みサイトを編集して認証すると独自ドメインに置き換わり、一時的な Pages アドレスを開いても独自ドメインを保持します。</p>
+<h2 id="よくある質問">よくある質問</h2>
+<p><strong>中断したら？</strong> 「继续上次部署」を選択し、元のアカウントで再認証します。保存するのは直近の未完了の作業だけです。進捗と管理者パスワードは端末内で暗号化します。復元データには Cloudflare トークンと DNSHE の鍵を含めません。必要な場合は再入力してください。</p>
+<p><strong>ドメインを追加するには？</strong> 管理画面で元の pages.dev サイトを選択し、「追加域名」または「追加自定义域名」から再認証します。</p>
+<p><strong>接続確認は？</strong> 開始時に両サービスを確認します。簡易公開には Cloudflare のみ必要です。管理画面で HEAD による証明書の検証結果、HTTP 状態、応答時間を確認できます。権限は別途確認してください。</p>
+<p>以下は「自定义域名部署」の手順です。</p>
 <p>起動時に新しいバージョンを確認し、更新があればダイアログを表示します。「下载更新」（更新をダウンロード）、「前往官网」（公式サイト）、「稍后」（後で）を選べます。Android のホーム画面や Windows のウィンドウ下部からも確認できます。ダウンロードしたインストーラーを開いて更新します。この機能は Android v0.3.5 と Windows v1.4.1 以降で利用できます。</p>
 <h2 id="利用するプラットフォーム">利用するプラットフォーム</h2>
 <p><strong>初回のデプロイには Windows パソコンでの操作をおすすめします。</strong> 大きな画面とキーボードで、ドメイン入力、Cloudflare と DNSHE の画面比較、認証情報のコピー、エラー表示の確認がしやすくなります。スマートフォンを使う場合も、Android 版でデプロイとサイト管理を行えます。</p>
@@ -110,7 +116,7 @@
 <p>両プラットフォームで Cloudflare と DNSHE に接続できるネットワークが必要です。デプロイしたサイトは対応クライアントで利用できます。操作しやすいプラットフォームを選んでください。</p>
 <h2 id="android-版-apk">Android 版 APK</h2>
 <h3>ダウンロードとインストール</h3>
-<p><strong>Android 8.0 以降</strong>に対応しています。<a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-android-v0.3.14.apk">Android v0.3.14 の APK</a> をダウンロードし、スマートフォンで開いてインストールまたは更新します。</p>
+<p><strong>Android 8.0 以降</strong>に対応しています。<a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-android-v0.4.0.apk">Android v0.4.0 の APK</a> をダウンロードし、スマートフォンで開いてインストールまたは更新します。</p>
 <h3>初回デプロイ</h3>
 <ol>
 <li><strong>Cloudflare を認証します。</strong> 「在浏览器授权 Cloudflare」をタップし、自分の Cloudflare アカウントでログインして許可します。アプリに戻り、選択画面が表示された場合はデプロイ先のアカウントを選びます。</li>
@@ -128,7 +134,7 @@
 <h2 id="windows-版のダウンロードと使い方">Windows 版のダウンロードと使い方</h2>
 <p>ホーム画面でデプロイ開始を選ぶと、Cloudflare と DNSHE の両方にアクセスできる VPN またはプロキシを有効にし、適用される現地の法令を守るよう案内するダイアログが表示されます。「后台管理」（管理画面）には直接進めます。デプロイ後はサイトが管理一覧に自動追加されます。右上の「管理」で保存済みサイトを開くか、別のサイトを追加・検証できます。</p>
 <ol>
-<li><a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-setup.exe">Windows x64 インストーラー</a>をダウンロードして実行し、インストール先を選択します。「自建机场」フォルダーが作られ、ウィザードが開きます。次回からはフォルダー内の <code>OpenProxySetup.exe</code> をダブルクリックします。</li>
+<li><a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-setup.exe">Windows x64 インストーラー</a>をダウンロードして実行し、インストール先を選択します。「自建机场」フォルダーが作られ、ウィザードが開きます。次回からはフォルダー内の <code>OpenProxySetup.exe</code> をダブルクリックします。</li>
 <li>手順 1 で「开始 Cloudflare 授权」を選び、ブラウザーで <a href="https://dash.cloudflare.com/sign-up">Cloudflare</a> に登録またはログインして認証します。ウィザードに戻り「我已完成授权，继续」を選びます。認証が確認されたら、手順 2 で <a href="https://my.dnshe.com/">DNSHE</a> のドメインを取得し、手順 3 の「ドメイン管理 → API 管理」で API Key と API Secret を作成します。Cloudflare の認証情報は Cloudflare のサイトで入力します。</li>
 <li>DNSHE ドメイン、API Key、API Secret、12 文字以上の管理者パスワードを入力してデプロイを開始します。アプリが KV、Pages、シークレットを作成してデプロイし、Pages にカスタムドメインの関連付けを申請します。さらに DNSHE API で <code>pages.dev</code> を指す CNAME を追加します。競合する既存の DNS レコードは保持されます。</li>
 <li>デプロイ完了後、表示された管理画面を開き、設定したパスワードでログインします。ノードまたはサブスクリプションリンクをコピーし、対応クライアントにインポートします。利用できる形式はデプロイ時の上流バージョンに依存します。カスタムドメインが有効になるまでは、表示された <code>pages.dev</code> アドレスを使えます。</li>
@@ -177,7 +183,7 @@
 </div>
 <h2 id="zip-ポータブル版">ZIP ポータブル版</h2>
 <p><code>OpenProxySetup-windows-x64-portable.zip</code> をすべて展開し、<code>OpenProxySetup.exe</code> をダブルクリックします。EXE、<code>runtime</code>、<code>vendor</code>、各スクリプトは同じフォルダーに置いてください。Windows の .NET Framework と Windows PowerShell 5.1 を使用します。起動に失敗した場合は、<code>启动应用.cmd</code> を実行してエラーを確認できます。</p>
-<p><a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-cmd-v1.4.5.zip">v1.4.5 CMD 版</a>も利用できます。ZIP をすべて展開し、<code>OpenProxySetup.cmd</code> をダブルクリックしてください。</p>
+<p><a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-cmd-v1.5.0.zip">v1.5.0 CMD 版</a>も利用できます。ZIP をすべて展開し、<code>OpenProxySetup.cmd</code> をダブルクリックしてください。</p>
 <h2 id="メンテナー向けのパッケージ作成">メンテナー向けのパッケージ作成</h2>
 <p>PowerShell で <code>npm ci --prefix runtime</code> を実行して指定バージョンの Wrangler をインストールし、Windows x64 版の <code>node.exe</code> と <code>NODE-LICENSE</code> を <code>runtime</code> に置きます。Windows PowerShell 5.1 で <code>./打包发布.ps1</code> を実行すると、EXE をコンパイルして ポータブル版と CMD 版の ZIP を作成します。ランチャーだけをコンパイルする場合は <code>./构建应用.ps1</code>、ZIP からインストーラー EXE を作成する場合は <code>./构建安装程序.ps1</code> を実行します。ランチャーのソースは <code>launcher/Launcher.cs</code> にあります。これらのコマンドはメンテナー向けです。ソースから起動する場合は <code>./app.ps1</code> を実行します。</p>
 <h2 id="動作の仕組みと範囲">動作の仕組みと範囲</h2>

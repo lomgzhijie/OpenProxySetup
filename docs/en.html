@@ -37,6 +37,7 @@
     <nav aria-label="On this page">
       <p>On this page</p>
       <ul><li><a href="#quick-start">Quick start</a></li>
+<li><a href="#faq">FAQ</a></li>
 <li><a href="#choose-a-platform">Choose a platform</a></li>
 <li><a href="#android-apk">Android APK</a></li>
 <li><a href="#install-and-use-on-windows">Install and use on Windows</a></li>
@@ -49,18 +50,23 @@
   </aside>
   <article class="docs-article">
 <h2 id="quick-start">Quick start</h2>
+<p><a href="https://www.bilibili.com/video/BV15PywzsEAk/">Video · previous four-step flow</a></p>
 <p><strong>What you get.</strong> A Cloudflare Pages site running <a href="https://github.com/cmliu/edgetunnel">edgetunnel</a>, a KV store for settings and an admin dashboard with nodes and subscription links.</p>
 <p><strong>Before you start.</strong> Use Windows 10/11 x64 or Android 8.0+. Sign up for <a href="https://dash.cloudflare.com/sign-up">Cloudflare</a> and check that your VPN or proxy can reach Cloudflare and <a href="https://my.dnshe.com/">DNSHE</a>.</p>
 <ol>
-<li><a href="https://openproxysetup.ccwu.cc/#downloads">Download</a> and install the Windows installer or Android APK. Select <strong>开始部署</strong> and confirm the network prompt.</li>
+<li><a href="https://openproxysetup.ccwu.cc/#downloads">Download</a> and install the Windows installer or Android APK. Select <strong>快速部署</strong> and confirm the network prompt.</li>
 <li>Authorize Cloudflare in your browser. Return to the app, select <strong>我已完成授权，继续</strong> on Windows and choose the target account if prompted.</li>
-<li>Leave the domain and DNSHE fields blank. Select <strong>下一步</strong> on steps 2 and 3. Save an admin password of at least 12 characters and select <strong>暂时只发布 Pages</strong>.</li>
+<li>Set and save an admin password of at least 12 characters in step 2. Select <strong>发布 Pages</strong>.</li>
 <li>Once Pages is live, open the displayed <code>pages.dev</code> address at <code>/admin</code>. Sign in with that password, copy the subscription link into a compatible client, refresh and test the connection. Keep passwords, keys and subscription links private.</li>
 </ol>
-<p><strong>Optional custom domain.</strong> In step 3, enter your full DNSHE domain and the API Key and API Secret from <strong>域名管理 → API 管理</strong>. Set the password and select <strong>开始自动部署</strong>. If Pages is already live, use <strong>绑定域名</strong> on the progress screen. Retry verification with <strong>重新验证</strong> after a minute, then sign in at the custom domain’s <code>/admin</code> once verified.</p>
+<p><strong>Optional custom domain.</strong> Choose <strong>自定义域名部署</strong> on the home screen, then enter your full DNSHE domain and the API Key and API Secret from <strong>域名管理 → API 管理</strong>. Set the password and select <strong>开始自动部署</strong>. If Pages is already live, use <strong>绑定域名</strong> on the progress screen. Retry verification with <strong>重新验证</strong> after a minute, then sign in at the custom domain’s <code>/admin</code> once verified.</p>
 <p>The project provides a deployment wizard. Each user deploys to their own Cloudflare account. Shared nodes, accounts, and hosting are outside the scope of the project.</p>
 <p>The project provides a deployment wizard. Each user deploys to their own Cloudflare account. Shared nodes, accounts, and hosting are outside the scope of the project.</p>
-<p>New in this release: generate strong passwords, normalize domain input, check domain status every 30 seconds on the foreground progress page for up to five minutes, add site notes, copy dashboard URLs, and copy redacted diagnostics. Windows supports Pages-only deployment and Cloudflare account selection or switching; Android collapses the manual token form by default. Editing and verifying a saved site replaces its temporary address with the custom domain, which remains preferred when opening the Pages fallback.</p>
+<h2 id="faq">FAQ</h2>
+<p><strong>Interrupted?</strong> Choose <strong>继续上次部署</strong> and authorize the original account again. Only the latest unfinished job is kept. Progress and the admin password are encrypted locally. Cloudflare tokens and DNSHE credentials are excluded from the checkpoint. Re-enter DNSHE credentials when needed.</p>
+<p><strong>Adding a domain?</strong> Select the original pages.dev site in management and choose <strong>追加域名</strong> or <strong>追加自定义域名</strong>. Reauthorize before binding.</p>
+<p><strong>Checking connectivity?</strong> Both services are checked on entry. Quick deployment only needs Cloudflare. A site check reports TLS validation, HTTP status and latency via HEAD. A response does not verify account permissions. Follow the error hints and verify downloads against SHA256SUMS.txt.</p>
+<p>The platform instructions below cover <strong>自定义域名部署</strong>.</p>
 <p>The app checks for updates at startup and shows a dialog when a newer version is available. Choose Download update, Visit website, or Later. You can also check manually from the Android home screen or the Windows footer. Open the downloaded installer to update. This feature starts with Android v0.3.5 and Windows v1.4.1.</p>
 <h2 id="choose-a-platform">Choose a platform</h2>
 <p><strong>We recommend using a Windows computer for your first deployment.</strong> A larger screen and keyboard make it easier to enter domains, compare Cloudflare and DNSHE pages, copy credentials, and read error messages. You can also complete deployment and site management on Android when using a phone.</p>
@@ -110,7 +116,7 @@
 <p>Both platforms need network access to Cloudflare and DNSHE. The deployed site can be used with compatible clients. Choose the deployment platform that suits your workflow.</p>
 <h2 id="android-apk">Android APK</h2>
 <h3>Download and install</h3>
-<p>Requires <strong>Android 8.0 or later</strong>. Download the <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-android-v0.3.14.apk">Android v0.3.14 APK</a> and open it on your phone to install or update the app.</p>
+<p>Requires <strong>Android 8.0 or later</strong>. Download the <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-android-v0.4.0.apk">Android v0.4.0 APK</a> and open it on your phone to install or update the app.</p>
 <h3>First deployment</h3>
 <ol>
 <li><strong>Authorize Cloudflare.</strong> Tap <strong>Authorize Cloudflare in the browser</strong>, sign in with your own account, and approve access. Back in the app, select the deployment account if prompted.</li>
@@ -126,9 +132,9 @@
 <p>Site addresses and passwords are encrypted locally using Windows DPAPI for the current user or Android Keystore with AES-GCM. Remove one site or clear all local sites and login sessions. Removing a site leaves other entries intact. Cloudflare and DNSHE API credentials are excluded from this feature. The embedded dashboard retains its settings, node, and subscription features and follows the app's light and dark colors.</p>
 <p>The Windows embedded dashboard requires Microsoft Edge WebView2 Runtime, normally included with Windows 11. If it is missing, install it from <a href="https://developer.microsoft.com/microsoft-edge/webview2/">Microsoft</a> and reopen the app.</p>
 <h2 id="install-and-use-on-windows">Install and use on Windows</h2>
-<p>Selecting Start deployment on the home screen opens a reminder to enable a VPN or proxy that can reach both Cloudflare and DNSHE, and to follow applicable local laws. The admin dashboard remains directly accessible. Successful deployments are added to the site list automatically. Existing sites can be added and verified manually. Switch to Manage at the top right to open a saved site or add and verify another site.</p>
+<p>Selecting Quick deployment on the home screen opens a reminder to enable a VPN or proxy that can reach both Cloudflare and DNSHE, and to follow applicable local laws. The admin dashboard remains directly accessible. Successful deployments are added to the site list automatically. Existing sites can be added and verified manually. Switch to Manage at the top right to open a saved site or add and verify another site.</p>
 <ol>
-<li>Download the <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-setup.exe">Windows x64 installer</a>, double-click it, and select an installation location. Setup creates a <code>自建机场</code> folder and opens the wizard. To reopen the app, double-click <code>OpenProxySetup.exe</code> in that folder.</li>
+<li>Download the <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-setup.exe">Windows x64 installer</a>, double-click it, and select an installation location. Setup creates a <code>自建机场</code> folder and opens the wizard. To reopen the app, double-click <code>OpenProxySetup.exe</code> in that folder.</li>
 <li>In step 1, select “开始 Cloudflare 授权” (Start Cloudflare authorization), sign up for or sign in to <a href="https://dash.cloudflare.com/sign-up">Cloudflare</a> in your browser, and complete authorization. Return to the wizard and select “我已完成授权，继续” (I’ve authorized, continue). Once authorization is confirmed, obtain a domain from <a href="https://my.dnshe.com/">DNSHE</a> in step 2 and create an API Key and API Secret under Domain Management → API Management in step 3. Enter your Cloudflare credentials on the Cloudflare website.</li>
 <li>Enter the DNSHE domain, API Key, API Secret, and an administrator password of at least 12 characters. Start deployment. The app creates KV, Pages, and the secret, deploys the site, requests the custom domain binding in Pages, and uses the DNSHE API to add a CNAME pointing to <code>pages.dev</code>. Existing conflicting DNS records are preserved.</li>
 <li>When deployment succeeds, open the displayed admin address and sign in with the password you set. Copy a node or subscription link from the dashboard and import it into a compatible client. Available formats depend on the upstream version used for deployment. Use the displayed <code>pages.dev</code> address while the custom domain is taking effect.</li>
@@ -177,7 +183,7 @@
 </div>
 <h2 id="portable-zip">Portable ZIP</h2>
 <p>Extract the entire <code>OpenProxySetup-windows-x64-portable.zip</code> archive and double-click <code>OpenProxySetup.exe</code>. Keep the EXE, <code>runtime</code>, <code>vendor</code>, and scripts in the same directory. The app uses Windows’ .NET Framework and Windows PowerShell 5.1. If it fails to launch, run <code>启动应用.cmd</code> to see the error.</p>
-<p>You can also download the <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.4.5/OpenProxySetup-windows-x64-cmd-v1.4.5.zip">v1.4.5 CMD edition</a>. Extract the entire ZIP and double-click <code>OpenProxySetup.cmd</code>.</p>
+<p>You can also download the <a href="https://github.com/lomgzhijie/OpenProxySetup/releases/download/v1.5.0/OpenProxySetup-windows-x64-cmd-v1.5.0.zip">v1.5.0 CMD edition</a>. Extract the entire ZIP and double-click <code>OpenProxySetup.cmd</code>.</p>
 <h2 id="packaging-for-maintainers">Packaging for maintainers</h2>
 <p>Run <code>npm ci --prefix runtime</code> in PowerShell to install the pinned Wrangler version, then place the Windows x64 <code>node.exe</code> and its <code>NODE-LICENSE</code> in <code>runtime</code>. Run <code>./打包发布.ps1</code> in Windows PowerShell 5.1 to compile the EXE and build the portable and CMD ZIP archives. Run <code>./构建应用.ps1</code> to compile the launcher separately, or <code>./构建安装程序.ps1</code> to turn the ZIP into an installer EXE. Launcher source is in <code>launcher/Launcher.cs</code>. These commands are for maintainers. To launch from source, run <code>./app.ps1</code>.</p>
 <h2 id="how-it-works-and-scope">How it works and scope</h2>
